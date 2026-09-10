@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- SEO & Metadatos -->
+  <title>ELOTECH | Tienda de Maíz Cuántico, Cripto & AgroTech 5G</title>
+  <meta name="description" content="ELOTECH es la primera tienda interactiva de maíz biocibernético y agro-tecnología. Mazorcas 5G, esquites ionizados, checkout conversacional con Chatbot, pagos en Cripto (BTC, ETH, SOL, BNB) y base de datos Supabase." />
+  <meta name="keywords" content="elotech, cyber corn, elote con tecnologia, esquite quantico, supabase vercel shop, tienda de elotes, bitcoin e-commerce" />
+  
+  <!-- Favicon con el logo del usuario -->
+  <link rel="icon" type="image/png" href="/logo.png" />
+  
+  <!-- Google Fonts: Orbitron (Headings Tech), Space Grotesk (Subtítulos), Inter (Texto Principal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body class="cyber-theme">
+  <!-- Fondo dinámico con partículas y líneas de circuito -->
+  <div class="circuit-bg-overlay"></div>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Barra Superior de Anuncios y Cripto-Ticker -->
+  <div class="crypto-ticker-bar" id="ticker-bar">
+    <div class="ticker-content">
+      <span class="ticker-item"><span class="neon-pill">PROMO</span> Usa el cupón <strong>ELOTECH10</strong> para 10% de descuento cuántico</span>
+      <span class="ticker-sep">|</span>
+      <span class="ticker-item live-ticker-rates">
+        <span class="crypto-tag">₿ BTC: <strong id="ticker-btc">$64,250</strong></span>
+        <span class="crypto-tag">Ξ ETH: <strong id="ticker-eth">$3,450</strong></span>
+        <span class="crypto-tag">🔶 BNB: <strong id="ticker-bnb">$575</strong></span>
+        <span class="crypto-tag">◎ SOL: <strong id="ticker-sol">$148</strong></span>
+      </span>
+      <span class="ticker-sep">|</span>
+      <span class="ticker-item">
+        <button class="ticker-status-btn open-supabase-modal-btn">
+          <span class="status-indicator demo supabase-live-status">
+            <span class="dot"></span> Modo Demo (Local)
+          </span>
+        </button>
+      </span>
+    </div>
+  </div>
+
+  <!-- Navegación Principal -->
+  <header class="cyber-navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand-logo" id="nav-brand">
+        <div class="logo-wrapper">
+          <img src="/logo.png" alt="ELOTECH Logo" class="brand-img" />
+          <div class="logo-halo"></div>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ELOTECH</span>
+          <span class="brand-tagline">QUANTUM AGRO-SYSTEM</span>
+        </div>
+      </a>
+
+      <!-- Buscador Global -->
+      <div class="nav-search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search-input" placeholder="Buscar mazorcas 5G, esquites, salsas..." autocomplete="off" />
+        <button type="button" id="clear-search-btn" class="clear-search-btn" title="Limpiar búsqueda">✕</button>
+      </div>
+
+      <!-- Acciones de Cabecera -->
+      <div class="nav-actions">
+        <!-- Selector Multimoneda Cripto/USD -->
+        <div class="currency-selector-box" title="Cambiar moneda en tiempo real">
+          <span class="currency-label">DIVISA:</span>
+          <select id="currency-select" class="cyber-select">
+            <option value="USD">💵 USD ($)</option>
+            <option value="BTC">₿ BTC (Bitcoin)</option>
+            <option value="ETH">Ξ ETH (Ethereum)</option>
+            <option value="BNB">🔶 BNB (Binance)</option>
+            <option value="SOL">◎ SOL (Solana)</option>
+          </select>
+        </div>
+
+        <!-- Botón de Sonido -->
+        <button id="sound-toggle-btn" class="nav-icon-btn" title="Activar/Desactivar efectos de audio futuristas">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <!-- Botón de Supabase -->
+        <button class="nav-btn-secondary open-supabase-modal-btn" title="Configuración de Base de Datos Supabase">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-text">Supabase</span>
+        </button>
+
+        <!-- Botón del Carrito -->
+        <button id="cart-drawer-toggle" class="nav-cart-btn" title="Abrir Carrito de Compras">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-text">Cesta</span>
+          <span class="cart-badge" id="cart-badge-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section Futurista -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="pulse-ring"></span>
+          <span>SISTEMA DE COSECHA BIOCIBERNÉTICA 2026</span>
+        </div>
+
+        <h1 class="hero-title">
+          LA REVOLUCIÓN DEL <br />
+          <span class="gradient-text">MAÍZ CUÁNTICO 5G</span>
+        </h1>
+
+        <p class="hero-description">
+          Fusionamos la agronomía ancestral con microprocesadores comestibles, queso ionizado y salsas algorítmicas. Paga con <strong>Dólares o Cripto (BTC, ETH, BNB, SOL)</strong> y realiza tu pedido hablando con nuestro chatbot inteligente.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#catalog-section" class="btn btn-primary" id="hero-explore-btn">
+            <span>🌽 Explorar Catálogo Tech</span>
+          </a>
+          <button type="button" class="btn btn-outline" id="hero-bot-btn">
+            <span>🤖 Hablar con EloteroBot</span>
+          </button>
+        </div>
+
+        <!-- Métricas en Vivo -->
+        <div class="hero-stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">99.8%</div>
+            <div class="stat-label">Pureza de Grano Bio-Pixel</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">0.2 ms</div>
+            <div class="stat-label">Latencia de Sabor Sincronizado</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">+15K</div>
+            <div class="stat-label">Mazorcas Minadas con Éxito</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">Supabase Cloud & Vercel Ready</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hologram-stage">
+          <div class="hologram-disk"></div>
+          <div class="hologram-rays"></div>
+          <div class="floating-hero-logo">
+            <img src="/logo.png" alt="ELOTECH Hologram" />
+            <div class="hologram-scanline"></div>
+          </div>
+          <div class="floating-tech-chip chip-1">
+            <span class="chip-dot green"></span>
+            <span>WiFi 6 Bio-Core</span>
+          </div>
+          <div class="floating-tech-chip chip-2">
+            <span class="chip-dot yellow"></span>
+            <span>Cotija Ionizado +3</span>
+          </div>
+          <div class="floating-tech-chip chip-3">
+            <span class="chip-dot cyan"></span>
+            <span>Multi-Cripto Pay</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección de Catálogo -->
+  <main class="catalog-section" id="catalog-section">
+    <div class="section-header">
+      <div class="section-pretitle">// ALMACÉN BIOTECNOLÓGICO</div>
+      <h2 class="section-title">Nuestra Cosecha Tecnológica</h2>
+      <p class="section-subtitle">Selecciona tus componentes gastronómicos o solicita asistencia inmediata a EloteroBot.</p>
+    </div>
+
+    <!-- Filtros de Categoría -->
+    <div class="category-filters-wrapper">
+      <div class="category-filters" id="category-filters">
+        <button class="filter-btn active" data-category="ALL">Todos los Inventos</button>
+        <button class="filter-btn" data-category="Mazorcas Tech">Mazorcas Tech</button>
+        <button class="filter-btn" data-category="Esquites & Vasos">Esquites & Vasos</button>
+        <button class="filter-btn" data-category="Salsas & Algoritmos">Salsas & Algoritmos</button>
+        <button class="filter-btn" data-category="Drones & AgroTech">Drones & AgroTech</button>
+      </div>
+    </div>
+
+    <!-- Grid de Productos -->
+    <div class="products-grid-container">
+      <div class="products-grid" id="products-grid">
+        <!-- Renderizado dinámicamente por JavaScript -->
+      </div>
+      <div class="empty-state" id="empty-products-state" style="display: none;">
+        <div class="empty-icon">🌽🔍</div>
+        <h3>No se encontraron inventos con esos filtros</h3>
+        <p>Intenta buscar con otro término o limpia los filtros de categoría.</p>
+        <button class="btn btn-outline" id="reset-filters-btn">Restablecer Filtros</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sección de Características Tech -->
+  <section class="features-section">
+    <div class="features-container">
+      <div class="section-header">
+        <div class="section-pretitle">// ESPECIFICACIONES DE LA PLATAFORMA</div>
+        <h2 class="section-title">¿Por qué comprar en ELOTECH?</h2>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>Checkout Conversacional con IA</h3>
+          <p>Olvídate de los formularios tediosos. Nuestro <strong>EloteroBot 3000</strong> toma tu pedido paso a paso, responde preguntas culinarias y procesa tu pago al instante.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">💎</div>
+          <h3>Multimoneda Cripto & Fiat</h3>
+          <p>Cotiza y paga en <strong>USD, Bitcoin (BTC), Ethereum (ETH), Binance Coin (BNB) o Solana (SOL)</strong> con tipos de cambio actualizados en vivo.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Base de Datos Supabase</h3>
+          <p>Almacenamiento ultra seguro en PostgreSQL en la nube con Row Level Security para tus pedidos, clientes e inventario en tiempo real.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🚀</div>
+          <h3>Arquitectura Vercel Ready</h3>
+          <p>Carga ultrarrápida a nivel global con serverless edge functions y optimización moderna de assets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner Flotante / Call to Action -->
+  <section class="bot-banner-section">
+    <div class="bot-banner-card">
+      <div class="bot-banner-info">
+        <div class="bot-avatar-large">
+          <img src="/logo.png" alt="EloteroBot" />
+        </div>
+        <div>
+          <h3>¿Tienes dudas sobre qué elote elegir?</h3>
+          <p>Habla con <strong>EloteroBot 3000</strong> para recibir una recomendación algorítmica de acuerdo a tu nivel de picor y antojo.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="open-chat-cta-btn">
+        <span>🤖 Iniciar Conversación</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="cyber-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="/logo.png" alt="ELOTECH" />
+          <span>ELOTECH</span>
+        </div>
+        <p>La convergencia definitiva entre la gastronomía del maíz y la ingeniería biocibernética.</p>
+        <div class="footer-socials">
+          <span class="tech-pill">Vite</span>
+          <span class="tech-pill">Supabase</span>
+          <span class="tech-pill">Vercel</span>
+          <span class="tech-pill">Web Audio</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Inventos</h4>
+        <a href="#catalog-section">Mazorcas 5G</a>
+        <a href="#catalog-section">Esquites Ionizados</a>
+        <a href="#catalog-section">Salsas SHA-256</a>
+        <a href="#catalog-section">Drones Corn-X</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Cripto & Pagos</h4>
+        <span>Aceptamos:</span>
+        <div class="crypto-badges">
+          <span class="c-badge">USD</span>
+          <span class="c-badge">BTC</span>
+          <span class="c-badge">ETH</span>
+          <span class="c-badge">BNB</span>
+          <span class="c-badge">SOL</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Base de Datos</h4>
+        <button class="footer-link-btn open-supabase-modal-btn">
+          ⚡ Gestionar Supabase DB
+        </button>
+        <span class="footer-subtext">Optimizado con PostgreSQL & RLS</span>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 ELOTECH Inc. Todos los derechos reservados. Cultivado con tecnología cuántica.</p>
+    </div>
+  </footer>
+
+  <!-- ================================================================ -->
+  <!-- MODALES Y DRAWERS -->
+  <!-- ================================================================ -->
+
+  <!-- Drawer del Carrito de Compras (Slide-over) -->
+  <div class="cart-drawer-overlay" id="cart-drawer-overlay">
+    <div class="cart-drawer" id="cart-drawer">
+      <div class="cart-drawer-header">
+        <div class="cart-drawer-title">
+          <span class="cart-icon">🛒</span>
+          <h3>Cesta de Cosecha (<span id="cart-count-title">0</span>)</h3>
+        </div>
+        <button type="button" class="close-drawer-btn" id="cart-drawer-close" title="Cerrar carrito">✕</button>
+      </div>
+
+      <!-- Lista de Ítems -->
+      <div class="cart-items-container" id="cart-items-container">
+        <!-- Generado por JS -->
+      </div>
+
+      <!-- Footer con Totales y Checkout -->
+      <div class="cart-drawer-footer">
+        <!-- Cupón de Descuento -->
+        <div class="coupon-box">
+          <input type="text" id="coupon-input" placeholder="Código de cupón (ej: ELOTECH10)" />
+          <button type="button" id="apply-coupon-btn" class="btn-sm">Aplicar</button>
+        </div>
+        <div id="coupon-message" class="coupon-message"></div>
+
+        <!-- Desglose de Precios -->
+        <div class="cart-summary-breakdown">
+          <div class="summary-row">
+            <span>Subtotal (USD):</span>
+            <span id="cart-subtotal-usd">$0.00</span>
+          </div>
+          <div class="summary-row discount-row" id="cart-discount-row" style="display: none;">
+            <span>Descuento Cuántico:</span>
+            <span id="cart-discount-val">-$0.00</span>
+          </div>
+          <div class="summary-row total-row">
+            <span>Total en <strong id="cart-active-currency-label">USD</strong>:</span>
+            <span class="cart-total-highlight" id="cart-total-active">$0.00</span>
+          </div>
+          <div class="currency-switch-hint">
+            💡 Cambia la moneda arriba para ver el total en <strong>BTC, ETH, BNB o SOL</strong>.
+          </div>
+        </div>
+
+        <!-- Botón Principal: Checkout con Chatbot -->
+        <button type="button" class="btn btn-primary btn-block checkout-bot-btn" id="start-checkout-bot-btn">
+          <span>🤖 Pagar con Asistente Bot</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-block" id="clear-cart-btn">
+          <span>Vaciar Cesta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Widget del Chatbot "EloteroBot 3000" -->
+  <div class="chatbot-modal-overlay" id="chatbot-modal">
+    <div class="chatbot-window">
+      <!-- Header del Chatbot -->
+      <div class="chatbot-header">
+        <div class="chatbot-header-info">
+          <div class="bot-status-avatar">
+            <img src="/logo.png" alt="EloteroBot" />
+            <span class="online-indicator"></span>
+          </div>
+          <div>
+            <div class="bot-name">
+              EloteroBot 3000 <span class="ai-tag">AGRO-AI 5G</span>
+            </div>
+            <div class="bot-sub" id="bot-status-sub">Asistente de Cosecha & Checkout Cuántico</div>
+          </div>
+        </div>
+        <div class="chatbot-header-actions">
+          <button type="button" class="chat-voice-toggle-btn" id="chat-voice-toggle" title="Activar/Desactivar Voz de EloteroBot">
+            <span id="voice-icon">🔊</span>
+          </button>
+          <button type="button" class="chat-head-btn" id="chat-reset-btn" title="Reiniciar conversación">🔄</button>
+          <button type="button" class="chat-head-btn" id="chat-close-btn" title="Cerrar Chat">✕</button>
+        </div>
+      </div>
+
+      <!-- Barra de Progreso del Pedido (Stepper) -->
+      <div class="chat-progress-bar" id="chat-progress-bar">
+        <div class="step-item active" data-step="1">
+          <span class="step-num">1</span>
+          <span class="step-name">Cesta 🌽</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="2">
+          <span class="step-num">2</span>
+          <span class="step-name">Alias 🧑‍🚀</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="3">
+          <span class="step-num">3</span>
+          <span class="step-name">Entrega 🛰️</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="4">
+          <span class="step-num">4</span>
+          <span class="step-name">Extras 🧀</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="5">
+          <span class="step-num">5</span>
+          <span class="step-name">Pago 💳</span>
+        </div>
+      </div>
+
+      <!-- Mensajes del Chat -->
+      <div class="chat-messages" id="chat-messages">
+        <!-- Burbujas inyectadas por chatbot.js -->
+      </div>
+
+      <!-- Respuestas Rápidas (Chips) -->
+      <div class="chat-quick-replies" id="chat-quick-replies">
+        <!-- Generadas por chatbot.js -->
+      </div>
+
+      <!-- Barra de Input del Chat -->
+      <div class="chat-input-bar">
+        <input 
+          type="text" 
+          id="chat-input" 
+          placeholder="Escribe tu mensaje, dirección o pregunta..." 
+          autocomplete="off" 
+        />
+        <button type="button" id="chat-send-btn" class="chat-send-btn" title="Enviar mensaje">
+          <span>➤</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Detalle de Producto / Vista Rápida -->
+  <div class="product-modal-overlay" id="product-modal">
+    <div class="product-modal-card">
+      <button type="button" class="modal-close-btn" id="product-modal-close" title="Cerrar">✕</button>
+      <div id="product-modal-content">
+        <!-- Renderizado por productModal.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Recibo Cuántico / Ticket Digital -->
+  <div class="receipt-modal-overlay" id="receipt-modal">
+    <div class="receipt-modal-card">
+      <div class="receipt-top-bar">
+        <h3>🧾 Comprobante Cuántico Oficial</h3>
+        <button type="button" class="modal-close-btn" id="receipt-close-btn" title="Cerrar">✕</button>
+      </div>
+      <div id="receipt-content">
+        <!-- Renderizado por receipt.js -->
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="btn btn-outline" id="receipt-print-btn">
+          <span>🖨️ Imprimir / Guardar Ticket</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configuración de Supabase -->
+  <div class="supabase-modal-overlay" id="supabase-modal">
+    <div class="supabase-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <span class="icon">⚡</span>
+          <h3>Configuración de Base de Datos Supabase</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="supabase-close-btn">✕</button>
+      </div>
+
+      <div class="supabase-status-banner" id="supabase-status-badge">
+        <!-- Actualizado por supabaseModal.js -->
+      </div>
+
+      <p class="supabase-intro-text">
+        ELOTECH se conecta directamente a tu proyecto de <strong>Supabase</strong> para guardar pedidos en la tabla <code>orders</code> y sincronizar productos. Si no ingresas credenciales, la tienda operará en <strong>Modo Demo Local</strong> sin ningún problema.
+      </p>
+
+      <form id="supabase-config-form" class="supabase-form">
+        <div class="form-group">
+          <label for="supabase-url-input">Project URL de Supabase:</label>
+          <input 
+            type="url" 
+            id="supabase-url-input" 
+            placeholder="https://xyzcompany.supabase.co" 
+            required 
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="supabase-key-input">Anon Public Key de Supabase:</label>
+          <input 
+            type="text" 
+            id="supabase-key-input" 
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." 
+            required 
+          />
+        </div>
+
+        <div id="supabase-feedback" class="supabase-feedback"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <span>💾 Probar y Guardar Conexión</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="supabase-reset-btn">
+            <span>Restaurar Modo Demo</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="supabase-sql-help">
+        <h4>🛠️ ¿Cómo crear las tablas en Supabase?</h4>
+        <p>1. Ve a tu proyecto en <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>.</p>
+        <p>2. Abre la pestaña <strong>SQL Editor</strong> en el menú lateral izquierdo.</p>
+        <p>3. Pega y ejecuta el script que te preparamos en <code>supabase-schema.sql</code>.</p>
+        <button type="button" class="btn btn-outline btn-sm" id="copy-sql-btn">
+          📋 Copiar Script SQL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón Flotante de EloteroBot en la esquina inferior derecha -->
+  <div class="chat-floating-badge" id="chat-floating-badge" title="Hablar con EloteroBot">
+    <div class="floating-badge-avatar">
+      <img src="/logo.png" alt="EloteroBot" />
+      <span class="floating-pulse"></span>
+    </div>
+    <div class="floating-badge-tooltip">
+      <span>¿Hambre cuántica? 🌽 <strong>Paga aquí</strong></span>
+    </div>
+  </div>
+
+  <!-- Script Principal -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
