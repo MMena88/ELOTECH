@@ -1,5 +1,5 @@
 -- ====================================================================
--- ESQUEMA DE BASE DE DATOS SUPABASE PARA ELOTECH (CyberCorn)
+-- GUME · Catálogo y pedidos
 -- Copia y pega este script en el SQL Editor de tu proyecto en Supabase
 -- ====================================================================
 
@@ -47,154 +47,35 @@ CREATE TABLE IF NOT EXISTS public.order_items (
 );
 
 -- ====================================================================
--- POLÍTICAS DE SEGURIDAD (Row Level Security - RLS)
--- Permite lectura pública del catálogo y creación de órdenes desde el Chatbot
--- ====================================================================
-
+-- Acceso público al catálogo y recepción de pedidos.
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 
--- Permitir lectura de productos a cualquiera
-CREATE POLICY "Permitir lectura publica de productos" 
-ON public.products FOR SELECT 
-USING (true);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products' AND policyname='Permitir lectura publica de productos') THEN
+    CREATE POLICY "Permitir lectura publica de productos" ON public.products FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='orders' AND policyname='Permitir crear ordenes publicamente') THEN
+    CREATE POLICY "Permitir crear ordenes publicamente" ON public.orders FOR INSERT WITH CHECK (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='order_items' AND policyname='Permitir crear order items publicamente') THEN
+    CREATE POLICY "Permitir crear order items publicamente" ON public.order_items FOR INSERT WITH CHECK (true);
+  END IF;
+END $$;
 
--- Permitir creación de pedidos desde la tienda pública
-CREATE POLICY "Permitir crear ordenes publicamente" 
-ON public.orders FOR INSERT 
-WITH CHECK (true);
-
--- Permitir lectura de órdenes para el seguimiento
-CREATE POLICY "Permitir lectura publica de ordenes" 
-ON public.orders FOR SELECT 
-USING (true);
-
--- Permitir creación de items de ordenes
-CREATE POLICY "Permitir crear order items publicamente" 
-ON public.order_items FOR INSERT 
-WITH CHECK (true);
-
-CREATE POLICY "Permitir lectura publica de order items" 
-ON public.order_items FOR SELECT 
-USING (true);
-
--- ====================================================================
--- DATOS INICIALES (SEED DATA)
--- ====================================================================
-
-INSERT INTO public.products (id, name, category, price, description, badge, stock, rating, reviews_count, specs, svg_type, glow_color)
-VALUES 
-(
-  'prod-01', 
-  'Elote Cuántico 5G', 
-  'Mazorcas Tech', 
-  4.50, 
-  'Mazorca genéticamente optimizada con granos de silicio orgánico, mantequilla molecular y sincronización inalámbrica de sabor.',
-  'MÁS VENDIDO',
-  45,
-  4.9,
-  184,
-  '[{"label":"Frecuencia","value":"5.8 GHz"},{"label":"Sabor Latencia","value":"0.2 ms"},{"label":"Mantequilla","value":"Nanotecnológica"},{"label":"Sincronización","value":"WiFi 6"}]'::jsonb,
-  'corn-quantum',
-  'var(--neon-yellow)'
-),
-(
-  'prod-02', 
-  'CyberEsquite Turbo 3.0', 
-  'Esquites & Vasos', 
-  5.99, 
-  'Vaso de esquite desgranado con epazote bio-sintético, queso cotija ionizado y emulsión de mayonesa con microprocesadores.',
-  'HOT DEAL',
-  32,
-  4.8,
-  142,
-  '[{"label":"Porción","value":"350 ml"},{"label":"Queso","value":"Ionizado +3"},{"label":"Chile","value":"Tajín Cuántico"},{"label":"Temperatura","value":"Auto-regulable"}]'::jsonb,
-  'cup-esquite',
-  'var(--neon-green)'
-),
-(
-  'prod-03', 
-  'Mazorca Neural Matrix Pro', 
-  'Mazorcas Tech', 
-  8.50, 
-  'Mazorca con núcleos multi-core programables. Adapta el nivel de picante y cremosidad según tu pulso detectado en el palillo.',
-  '5G READY',
-  18,
-  5.0,
-  96,
-  '[{"label":"Procesador","value":"12-Core CornChip"},{"label":"Sensores","value":"Biomédicos"},{"label":"Iluminación","value":"LED comestible"},{"label":"Autonomía","value":"36 horas"}]'::jsonb,
-  'corn-neural',
-  'var(--neon-cyan)'
-),
-(
-  'prod-04', 
-  'Salsa Chip-tle 4.0 Algorítmica', 
-  'Salsas & Algoritmos', 
-  3.25, 
-  'Salsa picante desarrollada con IA de ardor progresivo SHA-256. Calibra la intensidad para una euforia de sabor sin saturar tu sistema.',
-  'BIO-AI',
-  60,
-  4.7,
-  88,
-  '[{"label":"Nivel Scoville","value":"65,000 Flops"},{"label":"Encriptación","value":"SHA-256"},{"label":"Base","value":"Chipotle Ahumado"},{"label":"Botella","value":"Fibra de Basalto"}]'::jsonb,
-  'bottle-sauce',
-  'var(--neon-orange)'
-),
-(
-  'prod-05', 
-  'Elote Loco Cyberpunk 2077', 
-  'Mazorcas Tech', 
-  6.20, 
-  'El clásico elote latino elevado a la estratosfera: mostaza bio-fluorescente, salsa negra cuántica, mayonesa neón y lluvia de queso espacial.',
-  'EDICIÓN ESPECIAL',
-  25,
-  4.9,
-  230,
-  '[{"label":"Salsas","value":"4 Holográficas"},{"label":"Palillo","value":"Titanio Grado Aero"},{"label":"Queso","value":"Cotija Espacial"},{"label":"Estilo","value":"Street Tech"}]'::jsonb,
-  'corn-loco',
-  'var(--neon-yellow)'
-),
-(
-  'prod-06', 
-  'Dron Polinizador Corn-X', 
-  'Drones & AgroTech', 
-  49.99, 
-  'Mini dron agrícola con forma de avispa biónica para cuidar tus plantas de maíz urbanas. Sensores LiDAR y visión nocturna antiplagas.',
-  'HARDWARE TECH',
-  12,
-  4.9,
-  54,
-  '[{"label":"Vuelo","value":"Autónomo LiDAR"},{"label":"Batería","value":"45 min con solar"},{"label":"Cámara","value":"4K AgroScan"},{"label":"Control","value":"App / Bluetooth 5.4"}]'::jsonb,
-  'drone-bee',
-  'var(--neon-cyan)'
-),
-(
-  'prod-07', 
-  'Harina Nixtamalizada Pro Quantum', 
-  'Salsas & Algoritmos', 
-  3.80, 
-  'Harina de maíz nixtamalizada con molienda criogénica para pupusas y tortillas holográficas ultra elásticas de textura perfecta.',
-  'BIO-TECH',
-  75,
-  4.8,
-  110,
-  '[{"label":"Granulometría","value":"15 micras"},{"label":"Rendimiento","value":"+45% masa"},{"label":"Origen","value":"Maíz Criollo Gen-2"},{"label":"Conservación","value":"Atmósfera Nitrógeno"}]'::jsonb,
-  'flour-pack',
-  'var(--neon-green)'
-),
-(
-  'prod-08', 
-  'Vaso Térmico Elotech CryoCore', 
-  'Drones & AgroTech', 
-  18.00, 
-  'Vaso térmico con display OLED de grafeno que muestra la temperatura exacta de tu esquite en tiempo real y porcentaje de batería.',
-  'GADGET PREMIUM',
-  20,
-  5.0,
-  77,
-  '[{"label":"Display","value":"OLED Curvo 1.4\""},{"label":"Aislamiento","value":"Vacío Doble Pared"},{"label":"Batería","value":"USB-C 72 Horas"},{"label":"Material","value":"Acero Inox 316L"}]'::jsonb,
-  'thermo-cup',
-  'var(--neon-yellow)'
-)
+INSERT INTO public.products (id, name, category, price, description, specs, stock, rating)
+VALUES
+  ('gume-airpods-pro-3', 'AirPods Pro 3', 'Audio', 240, 'Escuchá tu música con cancelación activa de ruido o activá el modo Transparencia para oír lo que te rodea.', '["Cancelación activa de ruido","Modo Transparencia","Audio espacial","Resistencia al sudor"]'::jsonb, NULL, NULL),
+  ('gume-watch-se-3', 'Apple Watch SE 3', 'Wearables', 250, 'Consultá tus notificaciones desde la muñeca y seguí tus entrenamientos en la pantalla Retina.', '["Pantalla Retina","Monitoreo de actividad","Notificaciones","Resistencia al agua"]'::jsonb, NULL, NULL),
+  ('gume-timebox-evo', 'TimeBox Evo', 'Audio', 70, 'Un parlante Bluetooth con una pantalla de píxeles para dibujar, reproducir animaciones y personalizar tu escritorio.', '["Pantalla LED de 16 × 16","Bluetooth","Animaciones y juegos","Reloj y alarmas"]'::jsonb, NULL, NULL),
+  ('gume-dji-mic-mini', 'DJI Mic Mini', 'Audio', 125, 'Un micrófono inalámbrico compacto para grabar voz con cámaras y celulares compatibles.', '["Micrófono inalámbrico","Diseño ultraligero","Estuche de carga"]'::jsonb, NULL, NULL),
+  ('gume-echo-spot', 'Echo Spot', 'Smart Home', 85, 'Tené la hora, la música y los dispositivos de tu hogar a mano con Alexa.', '["Asistente Alexa","Música","Alarmas y recordatorios","Control del hogar"]'::jsonb, NULL, NULL),
+  ('gume-fire-tv-hd', 'Fire TV Stick HD', 'Smart Home', 35, 'Convertí tu televisor con HDMI en un Smart TV con aplicaciones de streaming y control de voz.', '["Resolución HD","Control por voz con Alexa","Conexión Wi-Fi"]'::jsonb, NULL, NULL),
+  ('gume-fire-tv-4k', 'Fire TV Stick 4K', 'Smart Home', 40, 'Disfrutá tus servicios de streaming en un televisor 4K compatible y encontrá qué ver con Alexa.', '["Resolución 4K Ultra HD","Control por voz con Alexa","Conexión Wi-Fi"]'::jsonb, NULL, NULL),
+  ('gume-echo-time', 'Echo Time', 'Smart Home', 175, 'Consultá la hora, personalizá la carátula y controlá los dispositivos compatibles con Alexa.', '["Alexa integrada","Alarmas","Carátulas personalizables","Sonido ambiental"]'::jsonb, NULL, NULL),
+  ('gume-owala-freesip', 'FreeSip 30 oz', 'Lifestyle', 40, 'Botella reutilizable de 887 ml con una boquilla dos en uno para tomar con pajilla o directamente del pico.', '["30 oz · 887 ml","Boquilla dos en uno","Tapa a prueba de fugas","Libre de BPA"]'::jsonb, NULL, NULL),
+  ('gume-owala-slider-12', 'SmoothSip Slider 12 oz', 'Lifestyle', 35, 'Vaso térmico de 355 ml con tapa deslizante y aislamiento de doble pared para bebidas frías o calientes.', '["12 oz · 355 ml","Acero inoxidable","Doble pared","Tapa deslizante"]'::jsonb, NULL, NULL),
+  ('gume-owala-slider-20', 'SmoothSip Slider 20 oz', 'Lifestyle', 40, 'La versión de 591 ml combina una tapa deslizante con acero inoxidable de doble pared.', '["20 oz · 591 ml","Acero inoxidable","Doble pared","Tapa deslizante"]'::jsonb, NULL, NULL)
 ON CONFLICT (id) DO NOTHING;

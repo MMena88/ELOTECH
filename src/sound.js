@@ -1,4 +1,4 @@
-// Generador de Efectos de Sonido Futuristas con Web Audio API para ELOTECH
+// Generador de Efectos de Sonido Futuristas con Web Audio API para GUME
 // Sin archivos externos pesados, 100% nativo y reactivo.
 
 class SoundManager {

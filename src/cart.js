@@ -1,126 +1,70 @@
-// Gestor del Carrito de Compras para ELOTECH
-// Persistencia en LocalStorage, cupones de descuento y cálculos dinámicos
-
 import { sounds } from './sound.js';
-import { getActiveCurrency, formatPrice, convertFromUSD } from './currency.js';
+
+const cartKey = 'gume_cart_v1';
+const couponKey = 'gume_coupon_v1';
+const discounts = new Map([['GUME10', .10], ['ELOTECH10', .10], ['MAZORCA5G', .15], ['CYBERELOTE', .20]]);
 
 export class CartManager {
   constructor() {
-    this.items = JSON.parse(localStorage.getItem('elotech_cart') || '[]');
-    this.couponCode = localStorage.getItem('elotech_coupon') || '';
-    this.discountPercent = this.getDiscountByCode(this.couponCode);
+    this.items = [];
+    try {
+      const stored = JSON.parse(localStorage.getItem(cartKey) || '[]');
+      if (Array.isArray(stored)) this.items = stored.filter(item => typeof item?.id === 'string' && item.id.startsWith('gume-') && Number.isInteger(item.quantity) && item.quantity > 0);
+    } catch { /* A new bag can also be opened with empty storage. */ }
+    this.couponCode = localStorage.getItem(couponKey) || '';
     this.listeners = [];
   }
 
-  save() {
-    localStorage.setItem('elotech_cart', JSON.stringify(this.items));
-    localStorage.setItem('elotech_coupon', this.couponCode);
-    this.notify();
-  }
-
-  getCart() {
-    return [...this.items];
-  }
-
-  getItemCount() {
-    return this.items.reduce((total, item) => total + item.quantity, 0);
-  }
-
-  addItem(product, quantity = 1) {
-    const existingIndex = this.items.findIndex(item => item.id === product.id);
-    if (existingIndex > -1) {
-      this.items[existingIndex].quantity += quantity;
-    } else {
-      this.items.push({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        category: product.category,
-        svgType: product.svgType,
-        quantity: quantity
-      });
+  syncCatalog(products) {
+    const valid = [];
+    for (const item of this.items) {
+      const product = products.find(p => p.id === item.productId);
+      if (!product || (product.colors && !product.colors.some(([name]) => name === item.color))) continue;
+      valid.push({...item, name: product.name, price: product.price, image: product.image});
     }
+    this.items = valid;
+    this.save();
+  }
+
+  save() {
+    localStorage.setItem(cartKey, JSON.stringify(this.items));
+    localStorage.setItem(couponKey, this.couponCode);
+    this.listeners.forEach(callback => callback(this));
+  }
+
+  getCart() { return this.items.map(item => ({...item})); }
+  getItemCount() { return this.items.reduce((total, item) => total + item.quantity, 0); }
+
+  addItem(product, quantity = 1, color = '') {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
+    if (product.colors && !product.colors.some(([name]) => name === color)) return;
+    const id = product.id + (color ? '|' + color : '');
+    const stored = this.items.find(item => item.id === id);
+    if (stored) stored.quantity += quantity;
+    else this.items.push({id, productId: product.id, name: product.name, price: product.price, image: product.image, color, quantity});
     sounds.playAddToCart();
     this.save();
   }
 
-  updateQuantity(productId, quantity) {
-    if (quantity <= 0) {
-      this.removeItem(productId);
-      return;
-    }
-    const item = this.items.find(i => i.id === productId);
-    if (item) {
-      item.quantity = quantity;
-      sounds.playClick();
-      this.save();
-    }
-  }
-
-  removeItem(productId) {
-    this.items = this.items.filter(i => i.id !== productId);
-    sounds.playClick();
+  updateQuantity(id, quantity) {
+    if (!Number.isInteger(quantity)) return;
+    const item = this.items.find(row => row.id === id);
+    if (!item) return;
+    if (quantity <= 0) this.items = this.items.filter(row => row.id !== id);
+    else item.quantity = quantity;
     this.save();
   }
 
-  clearCart() {
-    this.items = [];
+  clearCart() { this.items = []; this.couponCode = ''; this.save(); }
+  applyCoupon(input) {
+    const code = input.trim().toUpperCase();
+    if (!discounts.has(code)) return {success: false, message: 'Ese cupón no está disponible.'};
+    this.couponCode = code;
     this.save();
+    return {success: true, message: 'Descuento aplicado.'};
   }
-
-  applyCoupon(code) {
-    const cleaned = code.trim().toUpperCase();
-    const discount = this.getDiscountByCode(cleaned);
-    if (discount > 0) {
-      this.couponCode = cleaned;
-      this.discountPercent = discount;
-      this.save();
-      return { success: true, discount: discount, message: `¡Cupón ${cleaned} aplicado! (${discount * 100}% de descuento)` };
-    }
-    return { success: false, message: 'Cupón no válido. Prueba con ELOTECH10 o MAZORCA5G' };
-  }
-
-  removeCoupon() {
-    this.couponCode = '';
-    this.discountPercent = 0;
-    this.save();
-  }
-
-  getDiscountByCode(code) {
-    if (code === 'ELOTECH10') return 0.10;
-    if (code === 'MAZORCA5G') return 0.15;
-    if (code === 'CYBERELOTE') return 0.20;
-    return 0;
-  }
-
-  getSubtotal() {
-    const rawSubtotal = this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-    const discountAmount = rawSubtotal * this.discountPercent;
-    return Math.max(0, rawSubtotal - discountAmount);
-  }
-
-  getRawSubtotal() {
-    return this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-  }
-
-  getDiscountAmount() {
-    return this.getRawSubtotal() * this.discountPercent;
-  }
-
-  onCartChange(callback) {
-    this.listeners.push(callback);
-    return () => {
-      this.listeners = this.listeners.filter(cb => cb !== callback);
-    };
-  }
-
-  notify() {
-    this.listeners.forEach(cb => {
-      try {
-        cb(this);
-      } catch (e) {
-        console.error(e);
-      }
-    });
-  }
+  getRawSubtotal() { return this.items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100; }
+  getDiscountAmount() { return Math.round(this.getRawSubtotal() * (discounts.get(this.couponCode) || 0) * 100) / 100; }
+  getSubtotal() { return Math.round((this.getRawSubtotal() - this.getDiscountAmount()) * 100) / 100; }
+  onCartChange(callback) { this.listeners.push(callback); }
 }

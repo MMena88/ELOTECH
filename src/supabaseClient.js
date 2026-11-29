@@ -1,150 +1,86 @@
-// Cliente y Gestor de Supabase para ELOTECH
-// Permite conexión directa o modo Demo Resiliente
-
 import { createClient } from '@supabase/supabase-js';
 import { INITIAL_PRODUCTS } from './productsData.js';
 
-let supabase = null;
+let supabase;
 
-// Obtener credenciales desde .env o desde localStorage
 export function getSupabaseCredentials() {
-  const envUrl = import.meta.env.VITE_SUPABASE_URL;
-  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  const localUrl = localStorage.getItem('elotech_supabase_url');
-  const localKey = localStorage.getItem('elotech_supabase_key');
-
-  const url = (localUrl && localUrl.trim() !== '') ? localUrl : envUrl;
-  const key = (localKey && localKey.trim() !== '') ? localKey : envKey;
-
-  return { url: url || '', key: key || '' };
+  return {
+    url: localStorage.getItem('elotech_supabase_url')?.trim() || import.meta.env.VITE_SUPABASE_URL || '',
+    key: localStorage.getItem('elotech_supabase_key')?.trim() || import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+  };
 }
 
 export function initSupabase() {
-  const { url, key } = getSupabaseCredentials();
-  if (url && key && url.startsWith('http')) {
-    try {
-      supabase = createClient(url, key);
-      console.log('[ELOTECH Supabase] Cliente inicializado correctamente.');
-      return true;
-    } catch (e) {
-      console.error('[ELOTECH Supabase] Error al inicializar:', e);
-      supabase = null;
-      return false;
-    }
-  }
+  const {url, key} = getSupabaseCredentials();
   supabase = null;
-  return false;
+  if (url && key) {
+    try { supabase = createClient(url, key); }
+    catch { /* Use the local catalog if the browser configuration is incomplete. */ }
+  }
+  return Boolean(supabase);
 }
-
-// Inicializar al cargar
 initSupabase();
 
-export function isSupabaseConfigured() {
-  return supabase !== null;
-}
-
+export function isSupabaseConfigured() { return Boolean(supabase); }
 export function saveSupabaseCredentials(url, key) {
-  if (url) localStorage.setItem('elotech_supabase_url', url.trim());
-  if (key) localStorage.setItem('elotech_supabase_key', key.trim());
+  localStorage.setItem('elotech_supabase_url',url.trim());
+  localStorage.setItem('elotech_supabase_key',key.trim());
   return initSupabase();
 }
-
 export function clearSupabaseCredentials() {
   localStorage.removeItem('elotech_supabase_url');
   localStorage.removeItem('elotech_supabase_key');
-  supabase = null;
+  initSupabase();
 }
-
 export async function testConnection(url, key) {
   try {
-    const testClient = createClient(url, key);
-    const { error } = await testClient.from('products').select('count', { count: 'exact', head: true });
-    if (error && error.code !== 'PGRST116') {
-      return { success: false, message: error.message };
-    }
-    return { success: true, message: '¡Conexión exitosa a Supabase!' };
-  } catch (err) {
-    return { success: false, message: err.message };
-  }
+    const client = createClient(url,key);
+    const {error} = await client.from('products').select('id',{head:true,count:'exact'});
+    return {success: !error, message: error?.message || ''};
+  } catch (err) { return {success: false,message: err.message}; }
 }
 
-// Obtener productos (Supabase o Fallback Local)
 export async function getProducts() {
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .order('price', { ascending: true });
-
-      if (!error && data && data.length > 0) {
-        // Mapear campos de supabase a nuestro formato si fuese necesario
-        return data.map(item => ({
-          ...item,
-          specs: typeof item.specs === 'string' ? JSON.parse(item.specs) : item.specs
-        }));
-      }
-    } catch (err) {
-      console.warn('[ELOTECH Supabase] Usando catálogo local por error:', err.message);
+  if (!supabase) return INITIAL_PRODUCTS;
+  try {
+    const {data,error} = await supabase.from('products').select('id,name,price,description').in('id',INITIAL_PRODUCTS.map(p => p.id));
+    if (!error && data) {
+      const prices = new Map(data.map(item => [item.id,item]));
+      return INITIAL_PRODUCTS.map(p => {
+        const row = prices.get(p.id);
+        if (!row || row.price === null || !Number.isFinite(Number(row.price)) || Number(row.price) < 0) return p;
+        return {...p, name: row.name || p.name, description: row.description || p.description, price: Number(row.price)};
+      });
     }
-  }
+  } catch { /* The published collection remains available offline. */ }
   return INITIAL_PRODUCTS;
 }
 
-// Guardar orden de compra (Supabase o LocalStorage)
-export async function saveOrder(order) {
-  const localOrders = JSON.parse(localStorage.getItem('elotech_orders') || '[]');
-  localOrders.unshift(order);
-  localStorage.setItem('elotech_orders', JSON.stringify(localOrders));
-
-  if (supabase) {
-    try {
-      // 1. Insertar orden principal
-      const { data: orderResult, error: orderError } = await supabase
-        .from('orders')
-        .insert([
-          {
-            order_id: order.id,
-            customer_name: order.customer.name,
-            customer_address: order.customer.address,
-            payment_method: order.payment.method,
-            currency: order.payment.currency,
-            total_usd: order.totalUSD,
-            total_currency: order.totalCurrency,
-            status: 'COMPLETADO',
-            notes: order.customer.notes || ''
-          }
-        ])
-        .select();
-
-      if (orderError) {
-        console.error('[ELOTECH Supabase] Error guardando pedido:', orderError);
-        return { success: true, savedToCloud: false, localOnly: true, orderId: order.id };
-      }
-
-      // 2. Insertar ítems
-      if (order.items && order.items.length > 0) {
-        const itemsToInsert = order.items.map(item => ({
-          order_id: order.id,
-          product_id: item.id,
-          product_name: item.name,
-          quantity: item.quantity,
-          price_usd: item.price
-        }));
-
-        await supabase.from('order_items').insert(itemsToInsert);
-      }
-
-      return { success: true, savedToCloud: true, orderId: order.id };
-    } catch (e) {
-      console.error('[ELOTECH Supabase] Error durante guardado en la nube:', e);
-      return { success: true, savedToCloud: false, localOnly: true, orderId: order.id };
-    }
-  }
-
-  return { success: true, savedToCloud: false, localOnly: true, orderId: order.id };
+export function getLocalOrders() {
+  return JSON.parse(localStorage.getItem('gume_orders_v1') || '[]');
 }
 
-export function getLocalOrders() {
-  return JSON.parse(localStorage.getItem('elotech_orders') || '[]');
+export async function saveOrder(order) {
+  const local = getLocalOrders();
+  const remember = savedToCloud => {
+    const stored = {...order, savedToCloud};
+    localStorage.setItem('gume_orders_v1', JSON.stringify([stored,...local.filter(item => item.id !== order.id)]));
+    return {success: true,savedToCloud};
+  };
+  remember(false);
+  if (!supabase) return {success: true,savedToCloud: false};
+  try {
+    const {error} = await supabase.from('orders').insert({
+      order_id: order.id, customer_name: order.customer.name, customer_address: order.customer.address,
+      payment_method: order.payment.method, currency: order.payment.currency, total_usd: order.totalUSD,
+      total_currency: order.totalCurrency, status: 'PENDIENTE',
+      notes: order.items.map(i => i.quantity+' × '+i.name+(i.color ? ' · '+i.color : '')).join('\n')
+    });
+    if (error) return {success: true,savedToCloud:false};
+    const {error: rowError} = await supabase.from('order_items').insert(order.items.map(item => ({
+      order_id: order.id, product_id: item.productId, product_name: item.name+(item.color ? ' · '+item.color : ''),
+      price_usd: item.price, quantity: item.quantity
+    })));
+    return remember(!rowError);
+  } catch { return {success: true,savedToCloud:false}; }
 }

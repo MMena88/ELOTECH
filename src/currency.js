@@ -1,4 +1,4 @@
-// Motor Multimoneda & Cripto en Tiempo Real para ELOTECH
+// Motor Multimoneda & Cripto en Tiempo Real para GUME
 // Soporta USD ($), BTC (₿), ETH (Ξ), BNB (BNB), SOL (◎)
 
 export const CURRENCIES = {
@@ -53,9 +53,9 @@ export async function fetchLiveRates() {
     if (data.solana?.usd) exchangeRates.SOL = data.solana.usd;
     
     notifyCurrencyChange();
-    console.log('[ELOTECH Currency] Live crypto rates synchronized:', exchangeRates);
+    console.log('[GUME Currency] Live crypto rates synchronized:', exchangeRates);
   } catch (err) {
-    console.warn('[ELOTECH Currency] Using fallback crypto rates:', err.message);
+    console.warn('[GUME Currency] Using fallback crypto rates:', err.message);
   }
 }
 
@@ -96,7 +96,7 @@ export function formatPrice(amountInUSD, targetCurrency = currentCurrency) {
   const converted = convertFromUSD(amountInUSD, targetCurrency);
 
   if (targetCurrency === 'USD') {
-    return `${meta.symbol}${converted.toFixed(2)}`;
+    return `${meta.symbol}${converted.toFixed(Number.isInteger(converted) ? 0 : 2)}`;
   }
 
   // Para cripto: mostrar número adecuado de decimales sin ceros al final innecesarios
