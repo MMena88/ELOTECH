@@ -9,6 +9,7 @@ const MODELOS = [
   [/fire ?tv.*4k|4k.*fire/, 8], [/fire ?tv/, 7], [/echo ?time/, 9],
   [/sway|freesip/, 10, [[/denim/, 10], [/daybreak/, 11], [/beach/, 12], [/dreamy/, 14], [/blanco|white/, 13]]],
   [/slider.*\b20\b|\b20 ?oz/, 20, [[/rosado|pink/, 20], [/verde|green/, 21], [/blanco|white/, 22], [/negro|black/, 23]]],
+  [/anker.*magsafe|maggo|power ?bank|bateria (portatil|externa|magnetica)/, 24], [/smart ?glasses|sunglasses|lentes|gafas|anteojos/, 25], [/yeti (gx|orb|nano|x\b)|blue yeti|microfono|microphone/, 26],
   [/slider/, 17, [[/denim/, 15], [/magenta/, 17], [/cozy|cocoa|grey|gris|brown|cafe/, 18], [/peach|durazno/, 19], [/pink|rosado/, 16]]]
 ];
 const llano = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

@@ -144,7 +144,7 @@ i[data-ico]{display:inline-flex;flex:none}
 .mov:first-child{padding-top:2px}.mov:last-child{border-bottom:0;padding-bottom:0}
 .mov h4,.sale h4{font-size:16px;font-weight:700;line-height:1.25}
 .mov p,.sale p{margin-top:2px;font-size:14px;line-height:1.4;color:var(--gris)}
-.mov p b{font-weight:700;color:var(--celeste)}.mov p b.sale{color:#ffb98a}
+.mov p b{font-weight:700;color:var(--celeste)}.mov p b.es-venta{color:#ffb98a}
 .mov .amt{text-align:right;font-size:16px;font-weight:700;white-space:nowrap}
 .mov .amt small{display:block;font-size:13px;font-weight:600;color:var(--gris)}
 .mov .amt small.pos{color:var(--menta)}.mov .amt small.neg{color:var(--coral)}

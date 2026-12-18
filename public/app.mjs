@@ -141,7 +141,7 @@ function movRow(f, acciones) {
   if (compra ? f.proveedor : f.cliente) meta.push(compra ? f.proveedor : f.cliente);
   if (f.nota) meta.push(f.nota);
   const monto = compra ? money(f.total) + `<small>promedio ${money(f.promDespues)}</small>` : money(f.ingreso) + `<small class="${sign(f.ganancia)}">${f.ganancia >= 0 ? '+' : ''}${money(f.ganancia)}</small>`;
-  return `<div class="mov">${mini(f.productoId)}<div><h4>${esc(nombre(f.productoId))}</h4><p><b class="${compra ? '' : 'sale'}">${compra ? 'Compra' : 'Venta'}</b> · ${fecha(f.fecha)}<br>${esc(meta.join(' · '))}</p></div><div class="amt">${monto}${acciones ? botones(f.id) : ''}</div></div>`;
+  return `<div class="mov">${mini(f.productoId)}<div><h4>${esc(nombre(f.productoId))}</h4><p><b class="${compra ? '' : 'es-venta'}">${compra ? 'Compra' : 'Venta'}</b> · ${fecha(f.fecha)}<br>${esc(meta.join(' · '))}</p></div><div class="amt">${monto}${acciones ? botones(f.id) : ''}</div></div>`;
 }
 function barra(ing, costo, gastos) {
   const base = Math.max(ing, costo + gastos) || 1, gan = Math.max(ing - costo - gastos, 0), seg = (k, v) => (v > 0 ? `<i class="${k}" style="width:${(v / base * 100).toFixed(2)}%"></i>` : '');
