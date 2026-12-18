@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-SV" data-hora="noche">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0826">
+  <meta name="description" content="GUME Land, la calle de GUME en El Salvador. Tocá un producto de la máquina, mirá su ficha y cosechá GUME Cash con tus compras.">
+  <title>GUME Land | Tienda</title>
+  <script>
+    // Los colores de la página arrancan ya con la hora de quien la abre.
+    (h => { document.documentElement.dataset.hora = [[4.2,'noche'],[5.35,'madrugada'],[6.95,'amanecer'],[9.25,'manana'],[14.65,'dia'],[16.6,'tarde'],[18.05,'atardecer'],[19.35,'anochecer'],[25,'noche']].find(([hasta]) => h < hasta)[1]; })(new Date().getHours() + new Date().getMinutes() / 60);
+  </script>
+  <link rel="icon" type="image/png" href="/brand/favicon.png">
+  <link rel="preload" href="/world/art/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/world/world.css">
+  <link rel="stylesheet" href="/world/cuenta.css">
+  <link rel="stylesheet" href="/world/land/land.css">
+  <link rel="modulepreload" href="/world/world.mjs">
+  <link rel="modulepreload" href="/world/land/tienda.mjs">
+  <link rel="modulepreload" href="/world/land/ambiente.mjs">
+  <link rel="modulepreload" href="/world/land/cielo.mjs">
+</head>
+<body class="en-maquina">
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="top"><div class="wrap bar">
+    <a class="wordmark" href="#tienda" aria-label="GUME Land, ir a la tienda"><img src="/world/land/logo.webp" alt="" width="24" height="34"><span>GUME <b>LAND</b></span></a>
+    <nav class="navigation" id="nav" aria-label="GUME Land"></nav>
+    <div class="utilities">
+      <button class="boton de-calle" id="clima" type="button" aria-label="Cambiar la hora y el clima"></button>
+      <button class="boton de-calle" id="sonido" type="button" aria-label="Sonido de la ciudad y del clima"></button>
+      <button class="mode" id="mode" data-act="guide" type="button" hidden>Demo</button>
+      <a class="wallet" href="#boveda" id="wallet" aria-label="Ver mi saldo" hidden></a>
+      <button class="bolsa" id="bolsa" data-act="cart" type="button"></button>
+      <button class="boton cuenta" id="account" data-act="account" type="button" hidden></button>
+    </div>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <section id="maquina" aria-label="Tienda" hidden></section>
+    <div id="view"></div>
+  </main>
+  <section class="panel-cielo" id="panel-cielo" aria-label="Hora y clima" hidden></section>
+  <footer class="site-foot"><div class="wrap"><a class="back-shop" href="/#catalog-section">Volver a la tienda GUME</a><button type="button" data-act="guide">Cómo jugar</button><small>GUME Land · El Salvador</small></div></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="dialog-x" data-act="close" aria-label="Cerrar" type="button">×</button><div id="dialog-content"></div></div></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <noscript>Activá JavaScript para entrar a GUME Land.</noscript>
+  <script type="module" src="/world/world.mjs"></script>
+</body>
+</html>
