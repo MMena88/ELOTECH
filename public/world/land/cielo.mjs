@@ -161,6 +161,7 @@ export function escenaPara(movil) {
     }
     pasar(dt) {
       if (this.alAzar && (this.resta -= dt) <= 0) this.poner(sorteo(CLIMAS[this.clima].sigue));
+      if (this.q.cuadro) this.q.cuadro(dt, this.t);
       if (!this.quieto && this.llegaron()) this.avanzar(dt * this.prisa, dt);
       // Cuando oscurece de verdad, la página entera se pone oscura con la calle.
       const negro = this.tiempo.sombra > 0.3;
@@ -291,6 +292,8 @@ export function escenaPara(movil) {
       g.drawImage(this.mezcla('callejon', ANCHO, 380, pared, (c, n) => c.drawImage(this.lamina('callejon_' + n), X0 + 260, 0, ANCHO, 380, 0, 0, ANCHO, 380)), 0, 60);
       const suelo = this.lamina('hojarasca');
       if (suelo) con(g, meseta(h, 14, 16.5, 17.6, 21.6), () => g.drawImage(suelo, X0 + 260, 0, ANCHO, 380, 0, 60, ANCHO, 380));
+      const vida = (c, capa) => { if (this.q.vida) this.q.vida(c, capa, { luz, sombra: q.sombra, X0, Y0 }); };
+      vida(g, 'atras');
       // El rótulo parpadea de vez en cuando si está oscuro
       const guino = (t / 9) % 1;
       if (!this.quieto && (!CLARAS.includes(luz.t < 0.5 ? luz.a : luz.b) || q.sombra > 0.3)) con(g, guino > 0.45 && guino < 0.48 ? 0.5 : guino > 0.5 && guino < 0.52 ? 0.35 : 0, () => { g.fillStyle = '#2a1030'; g.fillRect(200 - X0, -10 - Y0, 30, 74); });
@@ -298,8 +301,10 @@ export function escenaPara(movil) {
       con(g, 0.16 * q.niebla, () => { g.fillStyle = bruma; g.fillRect(0, 60, ANCHO, 380); });
 
       // Delante de los productos
+      vida(f, 'acera');
       const boca = this.lamina('hidrantes');
       if (boca) f.drawImage(this.mezcla('hidrante', 42, 92, pared, (c, n) => c.drawImage(boca, 42 * (Object.keys(HORAS).indexOf(n.split('_')[0]) * 2 + (n.includes('_') ? 1 : 0)), 0, 42, 92, 0, 0, 42, 92)), (movil ? 41 : 17) - X0, 158 - Y0);
+      vida(f, 'frente');
       con(f, 0.85 * q.niebla, () => { this.repite(f, this.jirones('cerca', bruma), 480, 80, -1.7 * this.nubeX, 172 - Y0); });
       this.volar(f, false, h);
       if (!this.quieto && q.lluvia > 0.01) {

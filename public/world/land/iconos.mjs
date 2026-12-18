@@ -18,6 +18,7 @@ const TRAZOS = {
   rayo: 'M6 0h3v1H6zM5 1h3v1H5zM4 2h3v1H4zM3 3h3v1H3zM2 4h7v1H2zM5 5h3v1H5zM4 6h3v1H4zM3 7h3v1H3zM2 8h3v1H2zM1 9h2v1H1zM1 10h1v1H1z',
   niebla: 'M1 1h6v1H1zM3 3h7v1H3zM0 5h8v1H0zM2 7h8v1H2zM1 9h5v1H1z',
   coin: 'M3 0h5v1H3zM2 1h3v1H2zM6 1h3v1H6zM1 2h3v1H1zM8 2h2v1H8zM1 3h2v1H1zM4 3h1v1H4zM6 3h1v1H6zM8 3h2v1H8zM1 4h2v1H1zM4 4h1v1H4zM6 4h1v1H6zM8 4h2v1H8zM1 5h2v1H1zM4 5h1v1H4zM6 5h1v1H6zM8 5h2v1H8zM1 6h3v1H1zM8 6h2v1H8zM2 7h3v1H2zM6 7h3v1H6zM3 8h5v1H3z',
+  fuego: 'M5 0h1v1H5zM5 1h2v1H5zM4 2h3v1H4zM2 3h1v1H2zM4 3h4v1H4zM2 4h2v1H2zM5 4h4v1H5zM1 5h3v1H1zM5 5h4v1H5zM1 6h9v1H1zM1 7h3v1H1zM6 7h4v1H6zM1 8h2v1H1zM7 8h3v1H7zM2 9h2v1H2zM7 9h2v1H7zM3 10h5v1H3z',
   persona: 'M3 0h5v1H3zM2 1h2v1H2zM7 1h2v1H7zM2 2h1v1H2zM8 2h1v1H8zM2 3h1v1H2zM8 3h1v1H8zM2 4h2v1H2zM7 4h2v1H7zM3 5h5v1H3zM2 6h7v1H2zM1 7h2v1H1zM8 7h2v1H8zM0 8h2v1H0zM9 8h2v1H9zM0 9h2v1H0zM9 9h2v1H9zM0 10h11v1H0z'
 };
 export const ico = (n, lado = 16) => `<svg viewBox="0 0 11 11" width="${lado}" height="${lado}" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${TRAZOS[n]}"></path></svg>`;

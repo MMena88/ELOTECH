@@ -97,8 +97,10 @@ export const cuentas={
   cosechar:parcela=>pedir('cosechar',{parcela}),
   reclamar:mision=>pedir('reclamar',{mision}),
   decorar:()=>pedir('decorar'),
-  cotizar:(items,usar)=>pedir('cotizar',{items,usar}),
-  pedir:(items,usar,clave,espera_c)=>pedir('pedir',{items,usar,clave,espera_c}),
+  // El código promocional viaja solo si hay uno puesto; el servidor lo vuelve a revisar.
+  cotizar:(items,usar,codigo)=>pedir('cotizar',{items,usar,...(codigo&&{codigo})}),
+  pedir:(items,usar,clave,espera_c,codigo)=>pedir('pedir',{items,usar,clave,espera_c,...(codigo&&{codigo})}),
+  golpear:()=>pedir('golpear'),
   cancelar:pedido=>pedir('cancelar_pedido',{pedido}),
   guardarPerfil:(nombre,telefono)=>pedir('guardar_perfil',{nombre,telefono}),
   panel:()=>pedir('admin_panel'),

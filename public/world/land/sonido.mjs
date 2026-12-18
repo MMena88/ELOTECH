@@ -1,6 +1,7 @@
 import { CLIMAS, azar } from './cielo.mjs';
 
 // Todo lo que suena se hace aquí mismo, sin archivos: la ciudad, un poco de viento, la lluvia y los truenos.
+const VOLUMEN_RADIO = 0.2;
 // Piezas para armarlo: volumen, lado, filtro, varias cosas en fila, un ruido que da vueltas y una curva que mueve una perilla.
 function piezas(ctx) {
   const nivel = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
@@ -211,11 +212,56 @@ function crearTrueno(ctx, salida, fuerza) {
   ruido.stop(t + dura + 0.1);
 }
 
+// ---------- El radio ----------
+// Tres emisoras hechas para esta calle. Cada archivo trae un cuarto de segundo de más a cada lado: así la vuelta cae en el mismo punto y no se oye.
+const AQUI = new URL('.', import.meta.url).href, BORDE = 0.12;
+export const EMISORAS = [{ nombre: 'LO-FI', dial: '88.1', archivo: 'lofi.mp3', largo: 53.333333 }, { nombre: 'NOCHE', dial: '94.5', archivo: 'noche.mp3', largo: 48 }, { nombre: 'CUMBIA', dial: '101.3', archivo: 'cumbia.mp3', largo: 46.829274 }];
+
+// ---------- Ruiditos ----------
+// Cada uno se arma y se bota al momento: un tono con su curva, o un soplo corto.
+function efecto(ctx, salida) {
+  const t0 = ctx.currentTime + 0.02;
+  const tono = ({ tipo = 'triangle', hz, en = 0, dura, v, filtro }) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + en;
+    o.type = tipo;
+    [].concat(hz).forEach((f, i, a) => { if (!i) o.frequency.setValueAtTime(f, t); else o.frequency.exponentialRampToValueAtTime(f, t + dura * i / (a.length - 1)); });
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.012, dura / 5)); g.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+    let fin = o;
+    if (filtro) { const f = ctx.createBiquadFilter(); f.type = filtro[0]; f.Q.value = filtro[2] || 1; [].concat(filtro[1]).forEach((x, i, a) => { if (!i) f.frequency.setValueAtTime(x, t); else f.frequency.linearRampToValueAtTime(x, t + dura * i / (a.length - 1)); }); o.connect(f); fin = f; }
+    fin.connect(g).connect(salida); o.start(t); o.stop(t + dura + 0.05);
+  };
+  const soplo = ({ en = 0, dura, v, hz, q = 1, tipo = 'bandpass' }) => {
+    ctx.grano ??= (() => { const b = ctx.createBuffer(1, 22050, 22050), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = t0 + en;
+    s.buffer = ctx.grano; f.type = tipo; f.frequency.value = hz; f.Q.value = q;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+    s.connect(f).connect(g).connect(salida); s.start(t, Math.random() * 0.5, dura + 0.02);
+  };
+  return { tono, soplo };
+}
+const RUIDOS = {
+  maulla: ({ tono }) => { const k = azar(0.92, 1.12); tono({ tipo: 'sawtooth', hz: [560 * k, 900 * k, 820 * k, 700 * k, 430 * k], dura: 0.46, v: 0.13, filtro: ['bandpass', [900, 2100, 1900, 1300, 700], 2.2] }); tono({ hz: [560 * k, 900 * k, 820 * k, 700 * k, 430 * k], dura: 0.44, v: 0.06 }); },
+  ronronea: ({ soplo, tono }) => { for (let i = 0; i < 30; i++) { const e = Math.sin(Math.PI * (i + 0.5) / 30); soplo({ en: i * 0.042, dura: 0.034, v: 0.34 * e, hz: 250, q: 0.8 }); if (i % 2) tono({ hz: 58, en: i * 0.042, dura: 0.034, v: 0.09 * e }); } },
+  bufa: ({ soplo }) => soplo({ dura: 0.34, v: 0.09, hz: 3600, q: 0.7 }),
+  golpe: ({ tono, soplo }) => {
+    tono({ tipo: 'sine', hz: [132, 58, 46], dura: 0.26, v: 0.34 }); soplo({ dura: 0.05, v: 0.2, hz: 900, q: 0.6 });
+    [[313, 0.3, 0.05], [487, 0.24, 0.04], [731, 0.2, 0.03], [1094, 0.14, 0.022], [1630, 0.1, 0.014]].forEach(([hz, dura, v]) => tono({ tipo: 'sine', hz, dura, v }));
+    // Lo de adentro se queda temblando.
+    for (let i = 0, s = 0.09; i < 9; i++, s += azar(0.025, 0.06)) soplo({ en: s, dura: 0.022, v: 0.11 * (1 - i / 10), hz: azar(2400, 4600), q: 5 });
+  },
+  cae: ({ tono, soplo }) => { tono({ hz: [740, 260], dura: 0.2, v: 0.06 }); tono({ tipo: 'sine', hz: [170, 80], en: 0.22, dura: 0.14, v: 0.22 }); soplo({ en: 0.22, dura: 0.04, v: 0.08, hz: 1400 }); },
+  tecla: ({ tono }, k = 0) => tono({ tipo: 'square', hz: 520 * Math.pow(2, (k % 12) / 24), dura: 0.06, v: 0.045, filtro: ['lowpass', 2600] }),
+  premio: ({ tono }) => [523.25, 659.26, 783.99, 1046.5, 1318.5].forEach((hz, i) => tono({ tipo: 'square', hz, en: i * 0.075, dura: i === 4 ? 0.4 : 0.11, v: 0.05, filtro: ['lowpass', 3800] })),
+  error: ({ tono }) => [196, 155.6].forEach((hz, i) => tono({ tipo: 'square', hz, en: i * 0.14, dura: 0.16, v: 0.06, filtro: ['lowpass', 1200] })),
+  puerta: ({ tono, soplo }) => { soplo({ dura: 0.03, v: 0.24, hz: 2100, q: 3 }); tono({ hz: [300, 520], en: 0.03, dura: 0.09, v: 0.04 }); },
+  dial: ({ tono, soplo }) => { soplo({ dura: 0.42, v: 0.07, hz: 1900, q: 0.8 }); tono({ tipo: 'sine', hz: [2400, 700, 1500, 900], dura: 0.4, v: 0.012 }); }
+};
+
 // El sonido de la calle: entra con el primer toque, sigue al clima y se queda callado si la persona lo apaga.
 // "minuto" dice la hora que muestra la página, "escena" qué clima hay, y "avisar" se llama cuando empieza o para.
 export class Sonido {
   constructor({ minuto, escena, avisar }) {
-    Object.assign(this, { minuto, escena, avisar, suena: false });
+    Object.assign(this, { minuto, escena, avisar, suena: false, emisora: -1 });
     try { this.mudo = localStorage.getItem('gume-sonido') === 'no'; } catch (e) {}
     this.vista = () => { if (this.aire && this.suena) document.hidden ? this.aire.ctx.suspend() : this.aire.ctx.resume(); };
     document.addEventListener('visibilitychange', this.vista);
@@ -229,9 +275,10 @@ export class Sonido {
     this.quiere = true;
     clearTimeout(this.tAire);
     if (!this.aire) {
-      const ctx = new AC(), [perilla, ciudad, viento, lluvia] = [0, 1, 2, 3].map(() => ctx.createGain());
-      [perilla, ciudad, viento, lluvia].forEach((g) => { g.gain.value = 0; g.connect(g === perilla ? ctx.destination : perilla); });
-      this.aire = { ctx, perilla, ciudad, viento, lluvia };
+      const ctx = new AC(), [perilla, ciudad, viento, lluvia, radio, ruiditos] = [0, 1, 2, 3, 4, 5].map(() => ctx.createGain());
+      [perilla, ciudad, viento, lluvia, radio, ruiditos].forEach((g) => { g.gain.value = 0; g.connect(g === perilla ? ctx.destination : perilla); });
+      ruiditos.gain.value = 1;
+      this.aire = { ctx, perilla, ciudad, viento, lluvia, radio, ruiditos };
       // Se arma un instante después, para no frenar lo que se tocó. Los carros salen según la hora que muestra la página.
       setTimeout(async () => {
         const calle = await crearCiudad(ctx, ciudad);
@@ -252,13 +299,62 @@ export class Sonido {
     if (agua && !a.gotas) { a.gotas = true; setTimeout(() => crearLluvia(a.ctx, a.lluvia), 120); }
     // El agua tarda en llegar lo que tardan las nubes.
     const cuando = t + (agua && !yaLlueve ? 4.5 / prisa : 0), paso = lento ?? 2.4 / prisa;
-    ['ciudad', 'viento'].forEach((k) => a[k].gain.setTargetAtTime(CLIMAS[clima][k], cuando, paso));
+    // Con el radio prendido la ciudad se hace a un lado.
+    const cede = this.emisora >= 0 ? 0.62 : 1;
+    ['ciudad', 'viento'].forEach((k) => a[k].gain.setTargetAtTime(CLIMAS[clima][k] * cede, cuando, paso));
     a.lluvia.gain.setTargetAtTime(agua ? 0.06 + 0.16 * agua : 0, cuando, paso);
   }
   tronar(fuerza) {
     const a = this.aire;
     if (a && this.suena && a.ctx.state === 'running') crearTrueno(a.ctx, a.perilla, fuerza);
   }
+  // Un ruidito, solo si el sonido está encendido.
+  ruido(cual, dato) { const a = this.aire; if (a && this.suena && a.ctx.state === 'running') RUIDOS[cual](efecto(a.ctx, a.ruiditos), dato); }
+  // ---- Radio ----
+  // La emisora que se está oyendo: ninguna si el sonido está apagado.
+  get alAire() { return this.suena || this.quiere ? this.emisora : -1; }
+  // k: qué emisora, o -1 para apagarlo. Prenderlo enciende también el sonido: la persona lo pidió.
+  async sintonizar(k) {
+    const turno = this.turno = (this.turno || 0) + 1;
+    this.emisora = k;
+    if (k >= 0 && (this.mudo || !this.suena)) { if (this.mudo) this.alternar(); else this.sonar(); }
+    const a = this.aire;
+    if (!a) return;
+    this.mezclar(0.8);
+    a.radio.gain.setTargetAtTime(0, a.ctx.currentTime, 0.06);
+    const viejo = this.disco; this.disco = null;
+    if (viejo) setTimeout(() => { viejo.stop(); viejo.disconnect(); }, 400);
+    if (k < 0) return;
+    setTimeout(() => this.ruido('dial'), this.suena ? 0 : 250);
+    const e = EMISORAS[k];
+    let datos;
+    try { datos = await (await fetch(AQUI + e.archivo)).arrayBuffer(); if (turno === this.turno) datos = await new Promise((si, no) => a.ctx.decodeAudioData(datos, si, no)); } catch (x) { if (turno === this.turno) { this.emisora = -1; this.mezclar(0.8); this.avisar(); } return; }
+    // Mientras cargaba, pudo cambiar de emisora o apagarlo.
+    if (turno !== this.turno) return;
+    if (!a.bocina) {
+      // Suena como un radio en la acera: sin graves hondos, un poco de cuerpo al medio y hacia un lado.
+      const { filtro, lado, tren } = piezas(a.ctx), cuerpo = filtro('peaking', 1300, 0.8);
+      cuerpo.gain.value = 2.5;
+      a.oido = a.ctx.createAnalyser(); a.oido.fftSize = 512; a.oido.smoothingTimeConstant = 0.4;
+      a.bocina = filtro('highpass', 105, 0.6); tren(a.bocina, cuerpo, lado(0.18), a.radio); a.bocina.connect(a.oido);
+    }
+    const s = this.disco = a.ctx.createBufferSource();
+    s.buffer = datos; s.loop = true; s.loopStart = BORDE; s.loopEnd = BORDE + e.largo;
+    s.connect(a.bocina); s.start(0, BORDE);
+    a.radio.gain.setTargetAtTime(VOLUMEN_RADIO, a.ctx.currentTime + 0.15, 0.25);
+  }
+  // Qué tanto suenan los graves del radio en este instante, de 0 a 1: con eso laten las bocinas.
+  pulso() {
+    const a = this.aire;
+    if (!this.disco || !a.oido || !this.suena) return 0;
+    this.barras ??= new Uint8Array(a.oido.frequencyBinCount);
+    a.oido.getByteFrequencyData(this.barras);
+    const v = (this.barras[1] + this.barras[2]) / 510;
+    this.techo = Math.max(v, (this.techo || 0.5) * 0.995); this.piso = Math.min(v, (this.piso ?? 0.5) + 0.004);
+    return this.techo - this.piso < 0.04 ? 0 : (v - this.piso) / (this.techo - this.piso);
+  }
+  // Con un golpe, el casete se traba un instante.
+  trabar() { const s = this.disco, a = this.aire; if (!s) return; const t = a.ctx.currentTime; s.playbackRate.setValueAtTime(1, t); s.playbackRate.linearRampToValueAtTime(0.55, t + 0.07); s.playbackRate.linearRampToValueAtTime(1, t + 0.42); }
   callar() {
     this.quiere = false;
     if (!this.aire || !this.suena) return;

@@ -17,8 +17,9 @@ const cajon = () => `<div class="cajon">
 
 export class Ambiente {
   // calle: la caja donde se ve el dibujo; fondo y frente: sus dos lienzos; boton y parlante: los del encabezado; panel: donde se abre el cajón.
-  constructor({ calle, fondo, frente, boton, parlante, panel, alPintar = () => {} }) {
-    Object.assign(this, { calle, fondo, frente, boton, parlante, panel, alPintar });
+  // vida: lo que se mueve en la calle además del clima; cuadro: se llama en cada cuadro, con los segundos que pasaron y los que van.
+  constructor({ calle, fondo, frente, boton, parlante, panel, alPintar = () => {}, vida, cuadro }) {
+    Object.assign(this, { calle, fondo, frente, boton, parlante, panel, alPintar, vida, cuadro });
     this.ahora = minutoDe(new Date());
     this.mano = null;
     this.climaMano = null;
@@ -57,6 +58,8 @@ export class Ambiente {
       techo: () => this.techo,
       cambia: () => { this.sonido.mezclar(); this.pintar(); },
       oscurece: (negro) => { this.negro = negro; this.pintar(); },
+      vida: this.vida,
+      cuadro: this.cuadro,
       truena: (espera, fuerza) => { clearTimeout(this.tTrueno); this.tTrueno = setTimeout(() => this.sonido.tronar(fuerza), espera * 1000); }
     });
     escena.fondo = this.fondo;

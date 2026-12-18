@@ -261,3 +261,62 @@ body.en-maquina{overflow:hidden;position:fixed;inset:0}
 @keyframes cursor{0%,55%{opacity:1}56%,100%{opacity:.6}}
 @keyframes turnoa{0%,50%{opacity:1}50.01%,100%{opacity:0}}
 @keyframes turnob{0%,50%{opacity:0}50.01%,100%{opacity:1}}
+
+/* Lo que vive en la calle: el fuego, el gato, el radio, el golpe y la placa */
+.fuego{position:absolute;image-rendering:pixelated;pointer-events:none}
+.vitrina+.fuego{z-index:2}
+.toque{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.toque[data-toque=teclado]{cursor:default}
+.cosa{position:absolute;left:66px;top:-21px;width:66px;height:78px;visibility:hidden;background:url('cosas.webp') no-repeat;background-size:441px 78px;image-rendering:pixelated}
+.con-cosa .cosa{visibility:visible}
+.con-cosa :is(.chicos,.fuego){display:none}
+.cosa.cae{animation:cae-cosa .36s cubic-bezier(.5,0,.9,.6)}
+@keyframes cae-cosa{from{transform:translateY(-66px)}}
+.hablando .letrero{opacity:1}
+.hablando .letrero b{font-size:20px;line-height:17px}
+.hablando .letrero[data-dice=precio] b{font-size:40px;line-height:34px}
+.hablando .letrero[data-dice=grito]{font-size:44px;line-height:36px}
+.hablando .toca{visibility:hidden}
+.cartelito{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;translate:-50% -100%;background:#14123a;box-shadow:0 0 0 3px #07051c,inset 0 3px #3a3278;font:400 24px/1 var(--pixel);color:#f6f2ff;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s steps(3)}
+.cartelito b{font-weight:400;color:#3ff0e4}
+.cartelito.sale{opacity:1}
+.tiembla{animation:tiembla .46s steps(1)}
+@keyframes tiembla{0%{translate:-6px 3px}14%{translate:6px 0}28%{translate:-6px -3px}42%{translate:3px 3px}56%{translate:-3px 0}72%{translate:3px 0}86%{translate:0 0}}
+.tiembla .hueco .chicos{animation:brinca .5s steps(1)}
+.tiembla .hueco:nth-child(3n) .chicos{animation-delay:.05s}.tiembla .hueco:nth-child(3n+1) .chicos{animation-delay:.1s}
+@keyframes brinca{0%{translate:0 -6px}20%{translate:3px -9px}40%{translate:-3px -3px}60%{translate:0 -3px}80%{translate:0 0}}
+.mas-vendido{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 7px 2px 5px;background:#ff7e22;color:#1d0b10;font-weight:800;vertical-align:1px}
+.mas-vendido svg{margin-top:-1px}
+
+/* El teclado escondido */
+.teclado{margin:auto;padding:3px;border:0;border-radius:0;width:min(376px,calc(100vw - 14px));max-width:none;max-height:calc(100dvh - 14px);overflow:auto;background:var(--filo);color:var(--marca);font:400 16px/1.45 var(--text)}
+.teclado::backdrop{background:#040312b8}
+.teclado-dentro{position:relative;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--barra)}
+.teclado h2{display:flex;align-items:center;margin:0;min-height:44px;font:400 32px/1 var(--pixel);color:var(--marca)}
+.teclado button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.teclado button:focus-visible{outline:3px solid #ffb54f;outline-offset:1px}
+.teclado [data-tecla=cerrar]{position:absolute;right:10px;top:10px}
+.pantallita{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;padding:8px 10px;background:#0a2a2c;box-shadow:inset 0 0 0 3px #07051c,inset 0 6px #124a48;text-align:center;color:#7df7c0}
+.marcado{display:flex;align-items:center;height:36px;font:400 40px/1 var(--pixel);letter-spacing:3px}
+.marcado::after{content:'';width:15px;height:28px;margin-left:2px;background:currentColor;animation:cursor 1.1s steps(1) infinite}
+.pantallita small{min-height:20px;font-size:14px;font-weight:600;line-height:20px;color:#b6f3dc}
+.pantallita small:empty{display:none}
+.pantallita.no-sirve{color:#ff9c93}.pantallita.no-sirve small{color:#ffc4bd}
+.teclas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.teclas .tecla{width:auto;height:44px;font:400 29px/1 var(--pixel);padding-bottom:3px}
+.teclado-pie{display:flex;gap:8px}
+.teclado-pie .opcion{flex:0 0 112px;height:54px;font-size:16px}
+.teclado-nota{margin:0;font-size:15px;line-height:1.45;color:var(--tab)}
+.boleto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 18px;background:#fff6e6;color:#1d1440;box-shadow:inset 0 6px #3ff0e4,inset 0 -6px #1aa9b8;-webkit-mask:radial-gradient(circle at 0 50%,#0000 8px,#000 8.5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 8px,#000 8.5px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 8px,#000 8.5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 8px,#000 8.5px) 100% 0/51% 100% no-repeat}
+.boleto span{font-size:13px;font-weight:700;color:#5d4a86}
+.boleto b{grid-column:1;font:400 36px/1 var(--pixel);letter-spacing:1px;overflow-wrap:anywhere}
+.boleto strong{grid-column:2;grid-row:1/3;font:400 52px/1 var(--pixel);color:#c93b16}
+.teclado-enlaces{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap}
+.teclado-enlaces button{min-height:44px;padding:0 6px;border:0;background:none;cursor:pointer;font:700 15px/1 var(--text);color:var(--aqua);text-decoration:underline;text-underline-offset:4px}
+@media(max-height:560px){.teclado{width:min(720px,calc(100vw - 14px))}.teclas{grid-template-columns:repeat(12,minmax(0,1fr))}.pantallita{min-height:58px}.teclado-dentro{gap:8px}}
+
+/* El código, dentro de la bolsa */
+.quote .con-codigo{align-items:flex-start;color:#4fe0a0}
+.con-codigo .enlace{margin-left:8px;padding:0;min-height:0;font-size:14px}
+.con-codigo small{display:block;color:#ffcf98}
+@media(prefers-reduced-motion:reduce){.tiembla,.tiembla .hueco .chicos,.cosa.cae{animation:none}}

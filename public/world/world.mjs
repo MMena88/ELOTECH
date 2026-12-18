@@ -1,10 +1,12 @@
-import {FRUIT,PRODUCTS,SKU,BUNDLES,MISSIONS,money,initialState,dayOf,available,seedCount,cartItems,quote,changeCart,checkout,plant,water,harvest,claim} from './garden.mjs';
+import {FRUIT,PRODUCTS,SKU,BUNDLES,MISSIONS,money,initialState,dayOf,localDay,available,seedCount,cartItems,quote,changeCart,checkout,plant,water,harvest,claim} from './garden.mjs';
 import {paintMap,beds,MAP_W,MAP_H} from './map.mjs';
 import {icon} from './icons.mjs';
 import {cuentas,vieneDeCorreo} from './cuenta.mjs';
 import {esc,fecha,formulario,misDatos,misPedidos,pedirPorWhatsapp,porWhatsapp,vistaPanel,segundoToque,prepararAcceso} from './acceso.mjs';
 import {ajustar,anotar,colores,recordar,resumen,vaciar} from './colores.mjs';
+import {codigo,cuanto,masVendido,quitar,rebaja,revisar} from './codigo.mjs';
 import {Tienda,miniatura} from './land/tienda.mjs';
+import {Teclado} from './land/teclado.mjs';
 import {ico} from './land/iconos.mjs';
 
 const $=id=>document.getElementById(id);
@@ -63,7 +65,7 @@ function inspector(day){
   const plot=s.plots[selected];
   if(!plot)return `<aside class="detail emptyplot" id="detail"><div class="detail-top"><span class="eyebrow">Parcela ${plnum(selected)}</span><span class="tag">Libre</span></div><span class="plant-icon">${icon('sprout')}</span><h3>Tierra lista</h3><p>${seedTotal()||!account?'Elegí una semilla de tu mochila para empezar un cultivo.':pending()?'Tus semillas llegan a tu mochila cuando GUME confirma tu pago.':'Cada producto que comprás en GUME te da una semilla para sembrar aquí.'}</p>${seedTotal()?btn(icon('seed')+' Elegir semilla','seeds'):pending()?btn('Ver mis pedidos','navigate','boveda'):btn(icon('shop')+' Buscar semillas','navigate','tienda')}</aside>`;
   const p=SKU[plot.id],f=FRUIT[p.fruit],ready=plot.growth>=f.days,wet=plot.last===day,cash=plot.cash??p.cash;
-  return `<aside class="detail" id="detail" style="--fruit-color:${f.color}"><div class="detail-top"><span class="eyebrow">Parcela ${plnum(selected)}</span>${rarity(f)}</div><div class="detail-fruit">${fruitArt(p.fruit,'spot-fruit')}<div><h3>${f.name}</h3><p>${plot.name||p.name} · ${amount(plot.price??p.price)}</p></div></div><div class="growth-info"><span>${ready?'Lista para cosechar':wet?'Regada hoy':'Lista para regar'}</span><strong>${plot.growth}/${f.days} riegos</strong></div><div class="meter" role="progressbar" aria-label="Riegos" aria-valuenow="${plot.growth}" aria-valuemin="0" aria-valuemax="${f.days}"><i style="width:${100*plot.growth/f.days}%"></i></div><div class="reward-line"><span>Recompensa</span><b>${money(cash)} <small>GUME Cash</small></b></div>${ready?btn(icon('crate')+' Cosechar '+money(cash),'harvest',selected):wet?(account?btn('Volvé mañana para regarla','','','quiet',true):btn(icon('next')+' Avanzar un día de demo','nextday')):btn(icon('water')+' Regar parcela','water',selected,'aqua')}</aside>`;
+  return `<aside class="detail" id="detail" style="--fruit-color:${f.color}"><div class="detail-top"><span class="eyebrow">Parcela ${plnum(selected)}</span>${rarity(f)}</div><div class="detail-fruit">${fruitArt(p.fruit,'spot-fruit')}<div><h3>${f.name}</h3><p>${plot.name||p.name}${plot.price??p.price?' · '+amount(plot.price??p.price):''}</p></div></div><div class="growth-info"><span>${ready?'Lista para cosechar':wet?'Regada hoy':'Lista para regar'}</span><strong>${plot.growth}/${f.days} riegos</strong></div><div class="meter" role="progressbar" aria-label="Riegos" aria-valuenow="${plot.growth}" aria-valuemin="0" aria-valuemax="${f.days}"><i style="width:${100*plot.growth/f.days}%"></i></div><div class="reward-line"><span>Recompensa</span><b>${money(cash)} <small>GUME Cash</small></b></div>${ready?btn(icon('crate')+' Cosechar '+money(cash),'harvest',selected):wet?(account?btn('Volvé mañana para regarla','','','quiet',true):btn(icon('next')+' Avanzar un día de demo','nextday')):btn(icon('water')+' Regar parcela','water',selected,'aqua')}</aside>`;
 }
 function fruitShelves(){return `<div class="collection">${Object.entries(FRUIT).map(([id,f])=>`<button class="fruit-card" data-act="fruit" data-value="${id}" style="--r:${f.color}">${fruitArt(id)}<b>${f.name}</b><small>${f.days} días</small></button>`).join('')}</div>`;}
 function farm(day){
@@ -72,11 +74,35 @@ function farm(day){
 }
 function cartButton(){const n=cartItems(s).reduce((a,{qty})=>a+qty,0);return btn(icon('bag')+' Mi bolsa · '+n,'cart','','quiet');}
 // La tienda es la máquina: se queda armada y aquí solo se muestra o se esconde. Lo que cae va a la bolsa con su color.
-const maquina=new Tienda({caja:$('maquina'),boton:$('clima'),parlante:$('sonido'),panel:$('panel-cielo'),agregar(id,color){
+const GOLPE='gume_land_golpe_v1';
+// Si el servidor de cuentas todavía no sabe de golpes ni de códigos: el golpe no da semilla y el código se arregla al pagar por WhatsApp.
+const alDia=()=>'golpe_hoy' in s;
+const maquina=new Tienda({caja:$('maquina'),boton:$('clima'),parlante:$('sonido'),panel:$('panel-cielo'),
+  // Un golpe por día. Con cuenta lo decide el servidor y la semilla es de verdad; sin cuenta, cae en la granja de prueba.
+  golpe:{
+    hay(){if(account&&alDia())return !s.golpe_hoy;try{return +localStorage.getItem(GOLPE)!==localDay();}catch{return true;}},
+    async dar(){
+      if(loading)throw Error('cargando');
+      if(account&&alDia()){try{const d=await cuentas.golpear();adopt(d);header();return d.golpe;}catch(e){if(e.codigo==='GW401')leave(e.message);throw e;}}
+      try{localStorage.setItem(GOLPE,localDay());}catch{}
+      if(account||Math.random()>=1/3)return {cayo:false};
+      s=readState();s.seeds.golpe=(s.seeds.golpe||0)+1;persist();return {cayo:true,fruta:SKU.golpe.fruit,valor_c:SKU.golpe.cash};
+    }
+  },
+  alCaer(r){
+    const f=FRUIT[r.fruta];
+    msgDialog('¡Cayó una semilla!',account?`Es una ${f.name.toLowerCase()} de ${money(r.valor_c)}. Sembrala, dale agua ${f.days} días y cosechá tu GUME Cash.`:`Es una ${f.name.toLowerCase()} para tu granja de prueba. Con tu cuenta, las semillas que caen dan cashback de verdad.`,btn(icon('sprout')+' Sembrarla','seeds')+(account?'':btn('Crear mi cuenta','account','crear','quiet'))+btn('Seguir en la tienda','close','','text-btn'));
+  },
+  teclado(){teclado.abrir();},
+  agregar(id,color){
   if(account&&units().length>=MAX_ORDER){alertUser('Cada pedido lleva hasta '+MAX_ORDER+' productos.');return false;}
   s=readState();if(!changeCart(s,id,1)){alertUser('Alcanzaste el máximo por producto.');return false;}
   anotar(id,color);persist();header();return true;
 }});
+const teclado=new Teclado({ruido:(que,dato)=>maquina.ambiente.sonido.ruido(que,dato),alCambiar(c){price=null;if(c)maquina.celebrar('−'+cuanto(c));},alCerrar(){maquina.cerrarTeclado();},verBolsa(){dispatch('cart','');}});
+masVendido(id=>maquina.calentar(id));
+// El código puesto, dentro de la bolsa: cuánto baja o por qué todavía no.
+function lineaCodigo(items,monto,motivo,dice='No aplica'){const c=codigo();return c?`<div class="con-codigo"><span>Código ${c.codigo} <button type="button" class="enlace" data-act="sin-codigo">Quitar</button>${motivo?`<small>${motivo}</small>`:''}</span><b>${monto?'−'+money(monto):dice}</b></div>`:'';}
 function vault(day){
   const lots=s.lots.filter(l=>l.left&&l.expires>day);
   return `<div class="wrap subpage">${pageTitle('GUME Vault','Mi bóveda.',account?'Lo que has gastado, el cashback que llevás y tus pedidos.':'Tu saldo disponible, los cultivos pendientes y el historial de tu granjita.',btn(account?'Usar mi GUME Cash':'Probar un canje','navigate','tienda'))}${demoNote()}${summary(day)}${account?control()+`<section class="box orders" id="orders"><div class="eyebrow">Compras</div><h2>Mis pedidos</h2>${misPedidos(s)}</section>`:''}<div class="two-cols"><section class="box"><div class="eyebrow">GUME Cash</div><h2>Mis cosechas</h2>${lots.length?lots.map(l=>`<div class="ledger">${l.fruit?fruitArt(l.fruit,'thumb'):`<i>${icon('coin')}</i>`}<div><b>${l.fruit?FRUIT[l.fruit].name:'Saldo devuelto'}</b><small>Vence en ${plural(l.expires-day,'día','días')}</small></div><strong>${money(l.left)}</strong></div>`).join(''):'<p>Todavía no tenés saldo disponible. Cosechá una fruta madura para guardarlo aquí.</p>'}<div class="note">El crédito cosechado dura 180 días. El canje usa primero el saldo más próximo a vencer.</div></section><section class="box"><div class="eyebrow">Actividad</div><h2>Historial</h2>${s.history.length?s.history.slice(0,30).map(e=>`<div class="ledger"><i>${icon(e.type==='harvest'?'crate':e.type==='redeem'?'coin':e.type==='xp'?'star':e.type==='buy'?'bag':'sprout')}</i><div><b>${esc(e.title)}</b><small>${when(e.day)}</small></div>${e.value?'<strong>'+ (e.value>0?'+':'−')+money(Math.abs(e.value))+'</strong>':''}</div>`).join(''):'<p>Tu primera siembra, compra o cosecha aparecerá aquí.</p>'}</section></div></div>`;
@@ -129,8 +155,8 @@ function bagDialog(day){
   const rows=items.map(({p,qty})=>`<div class="bag-row">${miniatura(p.id,colores(p.id,1))}<div><b>${p.name}</b><small>${amount(p.price)} · ${esc(colores(p.id,qty))||FRUIT[p.fruit].name}</small></div><div class="stepper"><button data-act="minus" data-value="${p.id}" aria-label="Quitar una unidad de ${p.name}">−</button><span>${qty}</span><button data-act="plus" data-value="${p.id}" aria-label="Añadir una unidad de ${p.name}" ${qty>=99?'disabled':''}>+</button></div></div>`).join('');
   if(account)return `<div class="eyebrow">${kicker}</div><h2 id="dialog-title">Mi bolsa</h2>${rows}${realQuote()}`;
   if(!practice){
-    const total=items.reduce((a,{p,qty})=>a+p.price*qty,0),reward=items.reduce((a,{p,qty})=>a+p.cash*qty,0);
-    return `<div class="eyebrow">${kicker}</div><h2 id="dialog-title">Mi bolsa</h2>${rows}<div class="quote solo"><div class="total"><span>Total</span><b>${money(total)}</b></div></div><a class="btn primary" href="${esc(pedirPorWhatsapp(items,total,resumen(items)))}" target="_blank" rel="noopener">Pedir por WhatsApp</a><p class="note">Con tu cuenta de GUME, esta compra te da ${money(reward)} de cashback al cosechar sus semillas.</p><div class="enlaces"><button type="button" class="enlace" data-act="account" data-value="entrar">Entrar o crear mi cuenta</button><button type="button" class="enlace" data-act="cart" data-value="prueba">Hacer una compra de prueba</button></div>`;
+    const subtotal=items.reduce((a,{p,qty})=>a+p.price*qty,0),reward=items.reduce((a,{p,qty})=>a+p.cash*qty,0),c=rebaja(items),menos=c?c.monto:0,total=subtotal-menos;
+    return `<div class="eyebrow">${kicker}</div><h2 id="dialog-title">Mi bolsa</h2>${rows}<div class="quote solo">${c?`<div><span>Subtotal</span><b>${money(subtotal)}</b></div>`+lineaCodigo(items,menos,c.motivo):''}<div class="total"><span>Total</span><b>${money(total)}</b></div></div><a class="btn primary" href="${esc(pedirPorWhatsapp(items,total,resumen(items),codigo()?.codigo,menos))}" target="_blank" rel="noopener">Pedir por WhatsApp</a><p class="note">Con tu cuenta de GUME, esta compra te da ${money(reward)} de cashback al cosechar sus semillas.</p><div class="enlaces"><button type="button" class="enlace" data-act="account" data-value="entrar">Entrar o crear mi cuenta</button><button type="button" class="enlace" data-act="cart" data-value="prueba">Hacer una compra de prueba</button></div>`;
   }
   const q=quote(s,day,redeem);
   return `<div class="eyebrow">${kicker}</div><h2 id="dialog-title">Mi bolsa</h2>${rows}<div class="quote"><div><span>Subtotal</span><b>${money(q.subtotal)}</b></div><label><span><input type="checkbox" id="cash-check" ${redeem?'checked':''} ${!q.ceiling||!available(s,day)?'disabled':''}> Usar GUME Cash</span><b>−${money(q.discount)}</b></label><small>${q.ceiling?'Tope en esta bolsa: '+money(q.ceiling)+'. Disponible: '+money(available(s,day))+'.':'El canje se habilita con un producto desde $50 o una bolsa elegible desde $75.'}</small><div class="total"><span>Total de prueba</span><b>${money(q.total)}</b></div><div><span>Al cosechar tus semillas</span><b>${money(q.reward)}</b></div></div>${btn(icon('seed')+' Confirmar compra de prueba','checkout')}<p class="fine">La simulación agrega semillas a tu mochila sin hacer un pedido ni un cobro.</p>`;
@@ -139,8 +165,8 @@ function bagDialog(day){
 function realQuote(){
   const q=price?.data,wait=!q||!!price.loading,show=n=>wait?'…':money(n),can=q?.puede_c>=100;
   if(price?.error)return `<p class="mal" role="alert">${esc(price.error)}</p>${btn('Intentar de nuevo','requote','','quiet')}`;
-  const reward=q?q.items.reduce((a,x)=>a+x.semilla_c,0):0;
-  return `<div class="quote" aria-busy="${wait}"><div><span>Subtotal</span><b>${show(q?.subtotal_c)}</b></div><label><span><input type="checkbox" id="cash-check" ${redeem&&can?'checked':''} ${can?'':'disabled'}> Usar GUME Cash</span><b>${wait?'…':(q.canje_c?'−':'')+money(q.canje_c)}</b></label><small>${wait?'Calculando tu descuento…':can?'Podés usar hasta '+money(q.puede_c)+' en esta bolsa. Disponible: '+money(s.saldo_c)+'.':!q.alcanza?'El canje se habilita con un producto desde $50 o una bolsa desde $75.':s.saldo_c<100?'Todavía no tenés saldo suficiente. Se puede usar desde $1.':'Estos productos no aceptan canje.'}</small><div class="total"><span>Total</span><b>${show(q?.total_c)}</b></div><div><span>Al cosechar tus semillas</span><b>${show(reward)}</b></div></div>${btn('Confirmar pedido','checkout','','primary',wait)}<p class="fine">Apartamos tu pedido y lo pagás por WhatsApp, donde también coordinamos color y entrega. Tus semillas llegan al confirmar el pago.</p>`;
+  const reward=q?q.items.reduce((a,x)=>a+x.semilla_c,0):0,c=rebaja(cartItems(s));
+  return `<div class="quote" aria-busy="${wait}"><div><span>Subtotal</span><b>${show(q?.subtotal_c)}</b></div>${c?alDia()?lineaCodigo(null,wait?c.monto:q.descuento_c,c.motivo):lineaCodigo(null,0,c.motivo||'Te bajamos '+money(c.monto)+' cuando pagués por WhatsApp.','Al pagar'):''}<label><span><input type="checkbox" id="cash-check" ${redeem&&can?'checked':''} ${can?'':'disabled'}> Usar GUME Cash</span><b>${wait?'…':(q.canje_c?'−':'')+money(q.canje_c)}</b></label><small>${wait?'Calculando tu descuento…':can?'Podés usar hasta '+money(q.puede_c)+' en esta bolsa. Disponible: '+money(s.saldo_c)+'.':!q.alcanza?'El canje se habilita con un producto desde $50 o una bolsa desde $75.':s.saldo_c<100?'Todavía no tenés saldo suficiente. Se puede usar desde $1.':'Estos productos no aceptan canje.'}</small><div class="total"><span>Total</span><b>${show(q?.total_c)}</b></div><div><span>Al cosechar tus semillas</span><b>${show(reward)}</b></div></div>${btn('Confirmar pedido','checkout','','primary',wait)}<p class="fine">Apartamos tu pedido y lo pagás por WhatsApp, donde también coordinamos color y entrega. Tus semillas llegan al confirmar el pago.</p>`;
 }
 let quoteTurn=0;
 async function requote(){
@@ -148,8 +174,9 @@ async function requote(){
   const items=units(),turn=++quoteTurn;orderKey=cuentas.nuevaLlave();
   if(!items.length){price=null;return;}
   price={...price,loading:true,error:''};
-  try{const data=await cuentas.cotizar(items,redeem);if(turn===quoteTurn)price={data};}
-  catch(e){if(turn!==quoteTurn)return;price={error:e.message};if(e.codigo==='GW401')return leave(e.message);}
+  const c=alDia()?codigo()?.codigo:undefined;
+  try{const data=await cuentas.cotizar(items,redeem,c);if(turn===quoteTurn)price={data};}
+  catch(e){if(turn!==quoteTurn)return;if(c&&e.codigo==='GW404'){quitar();alertUser(e.message);return requote();}price={error:e.message};if(e.codigo==='GW401')return leave(e.message);}
   if(turn===quoteTurn&&dialogName==='cart')drawDialog();
 }
 function fruitDialog(id){
@@ -157,7 +184,7 @@ function fruitDialog(id){
   return `<div class="eyebrow">Almanaque de frutas</div><div class="fruit-modal-art" style="--r:${f.color}">${fruitArt(id)}</div>${rarity(f)}<h2 id="dialog-title">${f.name}</h2><p>Madura con ${f.days} riegos en días distintos. La recompensa depende del producto que originó la semilla.</p>${products.map(p=>`<div class="ledger"><div><b>${p.name}</b><small>${amount(p.price)}</small></div><strong>${money(p.cash)}</strong></div>`).join('')}${btn('Ver en tienda','navigate','tienda','quiet')}`;
 }
 function drawDialog(){const day=today(),top=$('dialog').scrollTop;$('dialog').classList.toggle('wide',dialogName==='panel');$('dialog-content').innerHTML=dialogName==='guide'?guide():dialogName==='seeds'?seedDialog():dialogName==='cart'?bagDialog(day):dialogName==='fruit'?fruitDialog(dialogArg):dialogName==='datos'?misDatos(s):dialogName==='panel'?vistaPanel():FORMS.includes(dialogName)?formulario(dialogName,dialogArg):dialogArg;$('dialog').scrollTop=top;}
-function openDialog(name,arg=''){dialogName=name;dialogArg=arg;drawDialog();if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;if(name==='cart'&&account){price=null;requote().catch(()=>{});drawDialog();}}
+function openDialog(name,arg=''){dialogName=name;dialogArg=arg;drawDialog();if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;if(name==='cart'&&codigo())revisar().then(sirve=>{if(sirve)return;alertUser('Ese código ya no está activo.');if(dialogName==='cart'){if(account)requote();drawDialog();}});if(name==='cart'&&account){price=null;requote().catch(()=>{});drawDialog();}}
 function closeDialog(){dialogName='';dialogArg='';if($('dialog').open)$('dialog').close();}
 function msgDialog(title,description,action){openDialog('mensaje',`<div class="eyebrow">GUME Land${account?'':' · demo'}</div><h2 id="dialog-title">${title}</h2><p>${description}</p>${action}`);}
 function focusPlots(){requestAnimationFrame(()=>{const el=$('plots');el?.focus({preventScroll:true});el?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});}
@@ -186,10 +213,11 @@ const LIVE={
   async decor(){adopt(await cuentas.decorar());render();alertUser(s.decor?'Faroles colocados en tu granja.':'Faroles guardados.');},
   async checkout(){
     if(!price?.data||price.loading)return;
-    const data=await cuentas.pedir(units(),redeem,orderKey,price.data.total_c),p=data.pedido,reward=p.items.reduce((a,x)=>a+x.semilla_c,0);
-    const tones=resumen(cartItems(s));recordar(p.folio,tones);vaciar();
+    const menos=rebaja(cartItems(s)),aparte=!alDia()&&menos?.monto?{codigo:codigo().codigo,monto:menos.monto}:null;
+    const data=await cuentas.pedir(units(),redeem,orderKey,price.data.total_c,alDia()?codigo()?.codigo:undefined),p=data.pedido,reward=p.items.reduce((a,x)=>a+x.semilla_c,0);
+    const tones=resumen(cartItems(s));recordar(p.folio,tones);vaciar();if(p.codigo||aparte)quitar();
     s.cart={};price=null;adopt(data);persist();render();
-    msgDialog(`Pedido ${p.folio} apartado`,`Total: <b>${money(p.total_c)}</b>.${p.canje_c?` Usaste ${money(p.canje_c)} de GUME Cash.`:''} Pagalo por WhatsApp y, al confirmarlo, tus semillas llegan a tu mochila${reward?` con ${money(reward)} por cosechar`:''}.`,`<a class="btn primary" href="${esc(porWhatsapp(p,s.perfil.nombre,tones))}" target="_blank" rel="noopener">Pagar por WhatsApp</a>`+btn('Ver mis pedidos','navigate','boveda','text-btn'));
+    msgDialog(`Pedido ${p.folio} apartado`,`Total: <b>${money(p.total_c)}</b>.${p.canje_c?` Usaste ${money(p.canje_c)} de GUME Cash.`:''} Pagalo por WhatsApp y, al confirmarlo, tus semillas llegan a tu mochila${reward?` con ${money(reward)} por cosechar`:''}.`,`<a class="btn primary" href="${esc(porWhatsapp(p,s.perfil.nombre,tones,aparte))}" target="_blank" rel="noopener">Pagar por WhatsApp</a>`+btn('Ver mis pedidos','navigate','boveda','text-btn'));
   },
   async 'cancel-order'(value){adopt(await cuentas.cancelar(value));render();alertUser('Pedido cancelado.');},
   async resolve(value,b){await acceso.resolver(value,b.dataset.accion);},
@@ -212,6 +240,7 @@ function dispatch(action,value,trigger) {
   if(action==='panel-tab'){acceso.verPestana(value);return;}
   if(action==='sale-line'){acceso.otraLinea();return;}
   if(action==='requote'){requote();drawDialog();return;}
+  if(action==='sin-codigo'){quitar();if(account)requote();drawDialog();return;}
   if(action==='guide'||action==='seeds'||action==='cart'||action==='fruit'){openDialog(action,value);return;}
   if(action==='navigate'){closeDialog();go(value);return;}
   if(action==='plots'){closeDialog();if(section()!=='granja')go('granja');focusPlots();return;}

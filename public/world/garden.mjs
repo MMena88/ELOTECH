@@ -24,6 +24,8 @@ const rows = [
 ];
 export const PRODUCTS = rows.map(([id,name,brand,category,price,fruit,cash]) => ({id,name,brand,category,price,fruit,cash,cap:Math.min(Math.floor(price/10),cash)}));
 export const SKU = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+// La semilla que a veces cae al darle el golpe del día a la máquina. No se vende: no está en el catálogo.
+SKU.golpe = {id:'golpe',name:'Golpe a la máquina',brand:'GUME',category:'',price:0,fruit:'fresa',cash:10,cap:0};
 export const BUNDLES = [
   { id: 'viaje', name: 'Combo de viaje', items: ['slider20','firehd'] },
   { id: 'estudio', name: 'Estudio de bolsillo', items: ['dji','timebox'] },

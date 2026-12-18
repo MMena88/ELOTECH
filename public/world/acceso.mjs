@@ -37,11 +37,12 @@ const WHATSAPP='50379224623';
 const lista=p=>Object.entries(p.items.reduce((a,i)=>(a[i.nombre]=(a[i.nombre]||0)+1,a),{})).map(([n,q])=>(q>1?q+' × ':'')+n).join(' + ');
 const wa=texto=>`https://wa.me/${WHATSAPP}?text=`+encodeURIComponent(texto);
 const conColores=t=>t?` Colores: ${t}.`:'';
-export const porWhatsapp=(p,nombre,colores=delPedido(p.folio))=>wa(`Hola GUME, soy ${nombre}. Quiero pagar mi pedido ${p.folio}: ${lista(p)}. Total ${money(p.total_c)}.${conColores(colores)}`);
+const conCodigo=(codigo,monto)=>codigo&&monto?` Código ${codigo}: −${money(monto)}.`:'';
+export const porWhatsapp=(p,nombre,colores=delPedido(p.folio),aparte)=>wa(`Hola GUME, soy ${nombre}. Quiero pagar mi pedido ${p.folio}: ${lista(p)}.${conCodigo(p.codigo,p.descuento_c)} Total ${money(p.total_c)}.${aparte?` Falta bajar mi código ${aparte.codigo}: −${money(aparte.monto)}.`:''}${conColores(colores)}`);
 // Pedido de alguien que todavía no tiene cuenta: sale directo de su bolsa.
-export const pedirPorWhatsapp=(items,total_c,colores)=>wa(`Hola GUME, quiero pedir: ${items.map(({p,qty})=>(qty>1?qty+' × ':'')+p.name).join(' + ')}. Total ${money(total_c)}.${conColores(colores)}`);
+export const pedirPorWhatsapp=(items,total_c,colores,codigo,menos)=>wa(`Hola GUME, quiero pedir: ${items.map(({p,qty})=>(qty>1?qty+' × ':'')+p.name).join(' + ')}.${conCodigo(codigo,menos)} Total ${money(total_c)}.${conColores(colores)}`);
 const semillas=p=>p.items.reduce((a,i)=>a+i.semilla_c,0);
-const pedido=(p,acciones='')=>`<article class="pedido"><div class="pedido-top"><b>${p.folio}</b><span class="estado ${p.estado}">${ESTADO[p.estado]}</span><strong>${money(p.total_c)}</strong></div><p>${esc(lista(p))}</p><small>${fecha(p.fecha)}${p.canje_c?` · ${money(p.canje_c)} con GUME Cash`:''}${semillas(p)&&(p.estado==='pendiente'||p.estado==='pagado')?` · ${money(semillas(p))} en semillas`:''}</small>${acciones}</article>`;
+const pedido=(p,acciones='')=>`<article class="pedido"><div class="pedido-top"><b>${p.folio}</b><span class="estado ${p.estado}">${ESTADO[p.estado]}</span><strong>${money(p.total_c)}</strong></div><p>${esc(lista(p))}</p><small>${fecha(p.fecha)}${p.descuento_c?` · −${money(p.descuento_c)} con ${esc(p.codigo)}`:''}${p.canje_c?` · ${money(p.canje_c)} con GUME Cash`:''}${semillas(p)&&(p.estado==='pendiente'||p.estado==='pagado')?` · ${money(semillas(p))} en semillas`:''}</small>${acciones}</article>`;
 export function misPedidos(c){
   if(!c.pedidos.length)return '<p>Todavía no tenés pedidos. Tu primera compra aparece aquí.</p>';
   return c.pedidos.map(p=>pedido(p,p.estado==='pendiente'?`<div class="fila-botones"><a class="btn primary" href="${esc(porWhatsapp(p,c.perfil.nombre))}" target="_blank" rel="noopener">Pagar por WhatsApp</a><button type="button" class="btn quiet" data-act="cancel-order" data-value="${p.id}" data-seguro="¿Seguro? Cancelar">Cancelar</button></div>`:'')).join('');
