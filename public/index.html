@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es-SV" data-hora="noche">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0826">
+  <meta name="robots" content="noindex,nofollow">
+  <title>GUME Inventario</title>
+  <script>
+    // Los colores de la página arrancan ya con la hora de quien la abre.
+    (h => { document.documentElement.dataset.hora = [[4.2,'noche'],[5.35,'madrugada'],[6.95,'amanecer'],[9.25,'manana'],[14.65,'dia'],[16.6,'tarde'],[18.05,'atardecer'],[19.35,'anochecer'],[25,'noche']].find(([hasta]) => h < hasta)[1]; })(new Date().getHours() + new Date().getMinutes() / 60);
+  </script>
+  <link rel="icon" type="image/png" href="https://gume-sv.vercel.app/brand/favicon.png">
+  <link rel="apple-touch-icon" href="https://gume-sv.vercel.app/brand/favicon.png">
+  <link rel="preload" href="./letras/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./calle.css">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="modulepreload" href="./app.mjs">
+  <link rel="modulepreload" href="./maquina.mjs">
+  <link rel="modulepreload" href="./ambiente.mjs">
+  <link rel="modulepreload" href="./calle.mjs">
+  <link rel="modulepreload" href="./dibujos.mjs">
+</head>
+<body>
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login-card" autocomplete="on">
+    <p class="wordmark grande"><img src="./arte/logo.webp" alt="" width="36" height="51"><span>GUME <b>INVENTARIO</b></span></p>
+    <h1 id="login-title">Entrá a tu inventario</h1>
+    <p id="login-help" class="suave">Escribí tu contraseña.</p>
+    <input type="text" name="username" value="gume" autocomplete="username" hidden>
+    <label class="field"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" required minlength="6"></label>
+    <label class="field" id="login-confirm-wrap" hidden><span>Repetí la contraseña</span><input id="login-confirm" type="password" autocomplete="new-password" minlength="6"></label>
+    <button class="btn primary full" type="submit" id="login-btn"><i data-ico="candado"></i><span>Entrar</span></button>
+    <p id="login-error" class="form-error" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="top"><div class="wrap bar">
+    <a class="wordmark" href="#maquina" aria-label="GUME Inventario, ir a la máquina"><img src="./arte/logo.webp" alt="" width="24" height="34"><span>GUME <b>INVENTARIO</b></span></a>
+    <nav class="navigation" id="nav" aria-label="Secciones"></nav>
+    <div class="utilities">
+      <button class="boton de-calle" id="clima" type="button" aria-label="Cambiar la hora y el clima"></button>
+      <button class="boton de-calle" id="sonido" type="button" aria-label="Sonido de la ciudad y de la máquina"></button>
+      <button class="boton" id="open-settings" type="button" aria-label="Ajustes"><i data-ico="ajustes" data-lado="22"></i></button>
+    </div>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <section id="maquina" aria-label="Máquina" hidden></section>
+
+    <div class="wrap paginas">
+    <!-- COMPRAS -->
+    <section class="view" id="v-compras">
+      <div class="page-head"><h1>Compras<b>.</b></h1><p>Cada compra suma unidades en la máquina y actualiza el costo promedio.</p></div>
+      <div class="split">
+        <form class="card form" id="f-compra" novalidate>
+          <h2 class="span2">Registrar una compra</h2>
+          <div class="edit-banner" id="c-edit" hidden><span>Editando una compra</span><button type="button" class="link" id="c-cancel">Cancelar</button></div>
+          <label class="field span2"><span>Producto</span><select id="c-producto" required></select></label>
+          <label class="field half"><span>Fecha</span><input id="c-fecha" type="date" required></label>
+          <label class="field half"><span>Cantidad</span><input id="c-cantidad" type="number" inputmode="numeric" min="1" step="1" placeholder="0" required></label>
+          <label class="field"><span>Costo por unidad</span><div class="money"><i>$</i><input id="c-costo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" required></div></label>
+          <label class="field"><span>Gastos de la compra <b class="opt">opcional</b></span><div class="money"><i>$</i><input id="c-gastos" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div><small class="hint">Courier, envío o impuestos de todo el pedido. Se reparten entre las unidades.</small></label>
+          <label class="field"><span>Proveedor <b class="opt">opcional</b></span><input id="c-proveedor" maxlength="60" placeholder="Amazon, tienda, persona…"></label>
+          <label class="field"><span>Nota <b class="opt">opcional</b></span><input id="c-nota" maxlength="200"></label>
+          <p class="form-error span2" id="c-error" role="alert"></p>
+          <button class="btn primary full span2" type="submit" id="c-guardar"><i data-ico="entra"></i><span>Guardar compra</span></button>
+        </form>
+        <aside class="preview" id="c-preview" aria-live="polite"></aside>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>Historial de compras</h2><label class="search"><i data-ico="lupa" data-lado="14"></i><input id="c-q" type="search" placeholder="Buscar" aria-label="Buscar en las compras"></label></div>
+        <div id="lista-compras" class="list"></div>
+      </article>
+    </section>
+
+    <!-- VENTAS -->
+    <section class="view" id="v-ventas">
+      <div class="page-head"><h1>Ventas<b>.</b></h1><p>La ganancia se calcula con el costo promedio del producto en la fecha de la venta.</p></div>
+      <div class="split">
+        <form class="card form" id="f-venta" novalidate>
+          <h2 class="span2">Registrar una venta</h2>
+          <div class="edit-banner" id="v-edit" hidden><span>Editando una venta</span><button type="button" class="link" id="v-cancel">Cancelar</button></div>
+          <label class="field span2"><span>Producto</span><select id="v-producto" required></select></label>
+          <label class="field half"><span>Fecha</span><input id="v-fecha" type="date" required></label>
+          <label class="field half"><span>Cantidad</span><input id="v-cantidad" type="number" inputmode="numeric" min="1" step="1" placeholder="0" required></label>
+          <label class="field"><span>Precio de venta por unidad</span><div class="money"><i>$</i><input id="v-precio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" required></div></label>
+          <label class="field"><span>Costo de envío <b class="opt">opcional</b></span><div class="money"><i>$</i><input id="v-envio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div><small class="hint">Lo que pagaste vos por entregar.</small></label>
+          <label class="field"><span>Otros gastos <b class="opt">opcional</b></span><div class="money"><i>$</i><input id="v-otros" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div><small class="hint">Comisión de tarjeta, empaque, etc.</small></label>
+          <label class="field"><span>Cliente <b class="opt">opcional</b></span><input id="v-cliente" maxlength="60"></label>
+          <label class="field span2"><span>Nota <b class="opt">opcional</b></span><input id="v-nota" maxlength="200"></label>
+          <p class="form-error span2" id="v-error" role="alert"></p>
+          <button class="btn primary full span2" type="submit" id="v-guardar"><i data-ico="etiqueta"></i><span>Guardar venta</span></button>
+        </form>
+        <aside class="preview" id="v-preview" aria-live="polite"></aside>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>Historial de ventas</h2><label class="search"><i data-ico="lupa" data-lado="14"></i><input id="v-q" type="search" placeholder="Buscar" aria-label="Buscar en las ventas"></label></div>
+        <div id="lista-ventas" class="sales"></div>
+      </article>
+    </section>
+
+    <!-- GANANCIAS -->
+    <section class="view" id="v-ganancias">
+      <div class="page-head row">
+        <h1>Ganancias<b>.</b></h1>
+        <div class="period"><select id="g-anio" aria-label="Año"></select><select id="g-mes" aria-label="Mes"></select></div>
+      </div>
+      <div class="kpis five" id="kpis-g"></div>
+      <article class="card">
+        <div class="card-head"><h2 id="g-chart-title">Ganancia por mes</h2></div>
+        <div id="chart-g" class="chart"></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2 id="g-ventas-title">Venta por venta</h2></div>
+        <div class="legend"><span><i class="lc"></i>Costo</span><span><i class="lg"></i>Envío y gastos</span><span><i class="lp"></i>Ganancia</span></div>
+        <div id="g-ventas" class="sales"></div>
+      </article>
+      <div class="grid-2">
+        <article class="card"><div class="card-head"><h2>Por mes</h2></div><div class="table-wrap" id="t-meses"></div></article>
+        <article class="card"><div class="card-head"><h2>Por producto</h2></div><div class="table-wrap" id="t-productos"></div></article>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>Descargar para Excel</h2></div>
+        <div class="export-row">
+          <button class="btn ghost" type="button" data-export="ventas"><i data-ico="baja"></i>Ventas</button>
+          <button class="btn ghost" type="button" data-export="compras"><i data-ico="baja"></i>Compras</button>
+          <button class="btn ghost" type="button" data-export="stock"><i data-ico="baja"></i>Stock actual</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- RESUMEN -->
+    <section class="view" id="v-resumen">
+      <div class="page-head"><h1>Resumen<b>.</b></h1><p id="hoy-txt"></p></div>
+      <div class="hero-card">
+        <div class="hero-main"><p class="kicker">Ganancia histórica</p><p class="hero-num" id="h-ganancia">$0.00</p><p class="hero-sub" id="h-sub"></p></div>
+        <div class="hero-side"><div><small>Este mes</small><strong id="h-mes">$0.00</strong></div><div><small>Valor en stock</small><strong id="h-valor">$0.00</strong></div></div>
+      </div>
+      <div class="kpis" id="kpis-inicio"></div>
+      <div class="grid-2">
+        <article class="card"><div class="card-head"><h2>Por reponer</h2></div><div id="alertas" class="list"></div></article>
+        <article class="card"><div class="card-head"><h2>Ganancia por mes</h2></div><div id="chart-inicio" class="chart"></div></article>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>Mis productos</h2><button class="btn ghost" type="button" id="nuevo-producto"><i data-ico="mas" data-lado="13"></i>Nuevo producto</button></div>
+        <div class="toolbar"><label class="search"><i data-ico="lupa" data-lado="14"></i><input id="stock-q" type="search" placeholder="Buscar producto o marca" aria-label="Buscar producto o marca" autocomplete="off"></label><div class="chips" id="stock-chips"></div></div>
+        <div class="products" id="products"></div>
+        <p class="empty" id="stock-empty" hidden>No hay productos con ese filtro.</p>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Lo vendido y su margen</h2><button class="link" type="button" data-go="ganancias">Ver cada venta</button></div>
+        <div class="legend"><span><i class="lc"></i>Costo</span><span><i class="lg"></i>Envío y gastos</span><span><i class="lp"></i>Ganancia</span></div>
+        <div id="vendido-prod" class="sales"></div>
+      </article>
+      <article class="card"><div class="card-head"><h2>Últimos movimientos</h2></div><div id="recientes" class="list"></div></article>
+    </section>
+    </div>
+  </main>
+  <section class="panel-cielo" id="panel-cielo" aria-label="Hora y clima" hidden></section>
+</div>
+
+<!-- Crear o editar un producto -->
+<dialog id="d-form-producto" class="sheet" aria-labelledby="fp-title">
+  <form class="sheet-in form" id="f-producto" novalidate>
+    <div class="sheet-head span2"><h2 id="fp-title">Nuevo producto</h2><button type="button" class="boton" data-close aria-label="Cerrar"><i data-ico="x"></i></button></div>
+    <label class="field span2"><span>Nombre</span><input id="p-nombre" maxlength="80" required></label>
+    <label class="field half"><span>Marca</span><input id="p-marca" maxlength="40"></label>
+    <label class="field half"><span>Categoría</span><input id="p-categoria" maxlength="40" list="categorias"></label>
+    <label class="field half"><span>Precio de venta</span><div class="money"><i>$</i><input id="p-precio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div></label>
+    <label class="field half"><span>Avisarme si quedan</span><input id="p-min" type="number" inputmode="numeric" min="0" step="1" value="1"></label>
+    <label class="field span2"><span>Foto (enlace) <b class="opt">opcional</b></span><input id="p-imagen" type="url" placeholder="https://…"><small class="hint">Con la foto se hace su dibujo en cuadritos para la máquina.</small></label>
+    <label class="check span2"><input type="checkbox" id="p-activo" checked><span>Producto activo. Si lo desmarcás, se archiva y sale de la máquina.</span></label>
+    <p class="form-error span2" id="p-error" role="alert"></p>
+    <div class="row-btns span2"><button type="button" class="btn danger" id="p-borrar" hidden><i data-ico="basura"></i>Borrar</button><button class="btn primary" type="submit"><i data-ico="check"></i>Guardar producto</button></div>
+  </form>
+  <datalist id="categorias"></datalist>
+</dialog>
+
+<!-- Movimientos de un producto -->
+<dialog id="d-movimientos" class="sheet" aria-labelledby="dm-title"><div class="sheet-in" id="d-movimientos-body"></div></dialog>
+
+<!-- Ajustes -->
+<dialog id="d-ajustes" class="sheet" aria-labelledby="aj-title">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="aj-title">Ajustes</h2><button type="button" class="boton" data-close aria-label="Cerrar"><i data-ico="x"></i></button></div>
+    <h3 class="sub">Respaldo</h3>
+    <p class="suave">Tus datos se guardan en tu almacén privado de Vercel y cada día queda una copia automática. También podés descargar una copia a tu teléfono o compu.</p>
+    <div class="row-btns"><button class="btn ghost" type="button" id="backup-down"><i data-ico="baja"></i>Descargar respaldo</button><label class="btn ghost file"><i data-ico="sube"></i>Restaurar<input type="file" id="backup-up" accept="application/json,.json"></label></div>
+    <h3 class="sub">Cambiar contraseña</h3>
+    <form id="f-clave" class="form one">
+      <input type="text" name="username" value="gume" autocomplete="username" hidden>
+      <label class="field"><span>Contraseña actual</span><input id="k-actual" type="password" autocomplete="current-password" required></label>
+      <label class="field"><span>Nueva contraseña</span><input id="k-nueva" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p class="form-error" id="k-error" role="alert"></p>
+      <button class="btn ghost" type="submit"><i data-ico="candado"></i>Cambiar contraseña</button>
+    </form>
+    <button class="btn danger full" type="button" id="logout"><i data-ico="salir"></i>Cerrar sesión</button>
+  </div>
+</dialog>
+
+<!-- Antes de borrar o reemplazar algo -->
+<dialog id="d-seguro" class="sheet chica" aria-labelledby="ds-title"><div class="sheet-in"><h2 id="ds-title"></h2><p class="suave" id="ds-texto"></p><div class="row-btns"><button type="button" class="btn ghost" id="ds-no">Cancelar</button><button type="button" class="btn danger" id="ds-si">Borrar</button></div></div></dialog>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="./engine.js"></script>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
