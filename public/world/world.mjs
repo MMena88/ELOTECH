@@ -91,7 +91,7 @@ const maquina=new Tienda({caja:$('maquina'),boton:$('clima'),parlante:$('sonido'
   },
   alCaer(r){
     const f=FRUIT[r.fruta];
-    msgDialog('¡Cayó una semilla!',account?`Es una ${f.name.toLowerCase()} de ${money(r.valor_c)}. Sembrala, dale agua ${f.days} días y cosechá tu GUME Cash.`:`Es una ${f.name.toLowerCase()} para tu granja de prueba. Con tu cuenta, las semillas que caen dan cashback de verdad.`,btn(icon('sprout')+' Sembrarla','seeds')+(account?'':btn('Crear mi cuenta','account','crear','quiet'))+btn('Seguir en la tienda','close','','text-btn'));
+    msgDialog('¡Cayó una semilla!',account?`Es una ${f.name.toLowerCase()} de ${money(r.valor_c)}. Sembrala, dale agua ${f.days} días y cosechá tu GUME Cash.`:`Es una ${f.name.toLowerCase()} para tu granja de prueba. El cashback de verdad se gana con tu cuenta.`,btn(icon('sprout')+' Sembrarla','seeds')+(account?'':btn('Crear mi cuenta','account','crear','quiet'))+btn('Seguir en la tienda','close','','text-btn'));
   },
   teclado(){teclado.abrir();},
   agregar(id,color){

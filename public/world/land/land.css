@@ -267,6 +267,7 @@ body.en-maquina{overflow:hidden;position:fixed;inset:0}
 .vitrina+.fuego{z-index:2}
 .toque{position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;cursor:pointer}
 .toque[data-toque=teclado]{cursor:default}
+.toque[data-toque=radio]{z-index:3}
 .cosa{position:absolute;left:66px;top:-21px;width:66px;height:78px;visibility:hidden;background:url('cosas.webp') no-repeat;background-size:441px 78px;image-rendering:pixelated}
 .con-cosa .cosa{visibility:visible}
 .con-cosa :is(.chicos,.fuego){display:none}

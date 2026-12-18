@@ -61,7 +61,7 @@ const calle = () => `<h1 class="oculto">Tienda GUME: elegí un producto de la m�
 <div class="letrero" aria-live="polite"><span></span><b></b></div>
 <div class="puerta"><img src="${AQUI}puerta.webp" alt=""><canvas class="fuego"></canvas><span class="chicos"></span><canvas class="fuego"></canvas><span class="cosa"></span></div>
 <canvas class="escena" aria-hidden="true"></canvas>
-${toque('golpe', CALCO, 3, 'Darle un golpe a la máquina')}${toque('teclado', PUERTITA, 1, 'Placa de la máquina')}${toque('radio', [0, 0, 38, 30], 0, 'Radio')}<button type="button" class="toque" data-toque="gato" tabindex="-1" aria-hidden="true" hidden></button>
+${toque('golpe', CALCO, 3, 'Darle un golpe a la máquina')}${toque('teclado', PUERTITA, 3, 'Placa de la máquina')}${toque('radio', [0, 0, 38, 30], 0, 'Radio')}<button type="button" class="toque" data-toque="gato" tabindex="-1" aria-hidden="true" hidden></button>
 <div class="cartelito" role="status"></div>
 <div class="suelo"></div>
 </div></div></div>`;
