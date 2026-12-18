@@ -20,6 +20,8 @@
   <link rel="modulepreload" href="./ambiente.mjs">
   <link rel="modulepreload" href="./calle.mjs">
   <link rel="modulepreload" href="./dibujos.mjs">
+  <link rel="modulepreload" href="./codigos.mjs">
+  <link rel="modulepreload" href="./fuego.mjs">
 </head>
 <body>
 <section id="login" class="login" hidden>
@@ -78,7 +80,7 @@
 
     <!-- VENTAS -->
     <section class="view" id="v-ventas">
-      <div class="page-head"><h1>Ventas<b>.</b></h1><p>La ganancia se calcula con el costo promedio del producto en la fecha de la venta.</p></div>
+      <div class="page-head row"><div><h1>Ventas<b>.</b></h1><p>La ganancia se calcula con el costo promedio del producto en la fecha de la venta.</p></div><a class="btn ghost" href="#codigos"><i data-ico="cupon"></i>Códigos de descuento</a></div>
       <div class="split">
         <form class="card form" id="f-venta" novalidate>
           <h2 class="span2">Registrar una venta</h2>
@@ -99,6 +101,31 @@
       <article class="card">
         <div class="card-head"><h2>Historial de ventas</h2><label class="search"><i data-ico="lupa" data-lado="14"></i><input id="v-q" type="search" placeholder="Buscar" aria-label="Buscar en las ventas"></label></div>
         <div id="lista-ventas" class="sales"></div>
+      </article>
+    </section>
+
+    <!-- CÓDIGOS -->
+    <section class="view" id="v-codigos">
+      <div class="page-head row"><div><h1>Códigos<b>.</b></h1><p>Descuentos que tus clientes marcan en el teclado escondido de la máquina de GUME Land.</p></div><a class="btn ghost" href="#ventas"><i data-ico="izq" data-lado="12"></i>Volver a Ventas</a></div>
+      <div class="split">
+        <form class="card form" id="f-codigo" novalidate>
+          <h2 class="span2" id="q-title">Crear un código</h2>
+          <div class="edit-banner" id="q-edit" hidden><span>Editando un código</span><button type="button" class="link" id="q-cancel">Cancelar</button></div>
+          <label class="field span2"><span>Código</span><input id="q-codigo" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="NAVIDAD10" required><small class="hint">De 4 a 12 letras o números.</small></label>
+          <div class="field"><span id="q-tipo-l">Tipo</span><div class="dos" role="radiogroup" aria-labelledby="q-tipo-l"><label><input type="radio" name="q-tipo" value="porciento" checked><span>Porcentaje</span></label><label><input type="radio" name="q-tipo" value="dolares"><span>Dólares</span></label></div></div>
+          <label class="field"><span>Descuento</span><div class="money"><i id="q-signo">%</i><input id="q-valor" type="number" inputmode="decimal" min="0" step="any" placeholder="10" required></div></label>
+          <label class="field span2"><span>Sirve para</span><select id="q-producto"></select></label>
+          <label class="field"><span>Compra mínima <b class="opt">opcional</b></span><div class="money"><i>$</i><input id="q-minimo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div></label>
+          <label class="field"><span>Último día <b class="opt">opcional</b></span><input id="q-hasta" type="date"><small class="hint">Sin fecha, sirve hasta que lo apagués.</small></label>
+          <p class="form-error span2" id="q-error" role="alert"></p>
+          <button class="btn primary full span2" type="submit" id="q-guardar"><i data-ico="cupon"></i><span>Guardar código</span></button>
+        </form>
+        <aside class="preview" id="q-preview" aria-live="polite"></aside>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>Mis códigos</h2></div>
+        <p class="suave aviso">En un pedido con código, el mensaje de WhatsApp trae el código y cuánto bajó. Antes de cobrar, revisá que esté activo en esta lista.</p>
+        <div id="lista-codigos" class="codigos"></div>
       </article>
     </section>
 

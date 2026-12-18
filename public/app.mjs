@@ -2,6 +2,7 @@
 import { Maquina, estado } from './maquina.mjs';
 import { mini, pintarMinis } from './dibujos.mjs';
 import { ico } from './iconos.mjs';
+import { montarCodigos } from './codigos.mjs';
 
 const E = window.GumeEngine, EJEMPLO = document.documentElement.hasAttribute('data-ejemplo');
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -24,9 +25,11 @@ const menos = (n) => (n > 0.004 ? '−' + money(n) : money(0));
 const entero = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 ? n : 0; };
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 
-let DB = null, C = null, P = {}, configurado = true, rapido = null, maquina = null;
+let DB = null, C = null, P = {}, configurado = true, rapido = null, maquina = null, codigos = null;
 const st = { view: 'maquina', filtro: 'todos', q: '', cEdit: null, vEdit: null, cMas: false, vMas: false, gMas: false, gAnio: 'todos', gMes: 'todos', vPrecioTocado: false, pEdit: null, pDesde: null };
 const VISTAS = [['maquina', 'Máquina', 'maquina'], ['compras', 'Compras', 'entra'], ['ventas', 'Ventas', 'etiqueta'], ['ganancias', 'Ganancias', 'barras'], ['resumen', 'Resumen', 'lista']];
+// Los códigos viven dentro de Ventas: tienen su enlace, pero no un lugar propio en el menú.
+const DENTRO = { codigos: ['ventas', 'Códigos'] };
 // Los enlaces de antes siguen llevando a su lugar.
 const ANTES = { inicio: 'resumen', stock: 'maquina' };
 
@@ -69,6 +72,7 @@ function seguro(titulo, texto, boton) {
 
 // ---------- acceso ----------
 function mostrarLogin() {
+  codigos.olvidar();
   $('#app').hidden = true; $('#login').hidden = false;
   if (maquina) maquina.mostrar(false);
   $('#login-title').textContent = configurado ? 'Entrá a tu inventario' : 'Creá tu contraseña';
@@ -111,14 +115,15 @@ $('#nav').innerHTML = VISTAS.map(([id, n, i]) => `<a class="nav-item" href="#${i
 $$('i[data-ico]').forEach((i) => { i.innerHTML = ico(i.dataset.ico, i.dataset.lado || 16); });
 function ir(v, sinScroll) {
   v = ANTES[v] || v;
-  const x = VISTAS.find(([id]) => id === v) || VISTAS[0];
+  const x = DENTRO[v] ? [v, DENTRO[v][1]] : VISTAS.find(([id]) => id === v) || VISTAS[0], menu = DENTRO[v] ? DENTRO[v][0] : x[0];
   v = st.view = x[0];
   document.body.classList.toggle('en-maquina', v === 'maquina');
   document.title = 'GUME Inventario | ' + x[1];
   $$('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
-  $$('.nav-item').forEach((a) => { const on = a.hash === '#' + v; a.classList.toggle('current', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  $$('.nav-item').forEach((a) => { const on = a.hash === '#' + menu; a.classList.toggle('current', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
   maquina.mostrar(v === 'maquina');
+  if (v === 'codigos') codigos.abrir();
   if (!sinScroll) window.scrollTo(0, 0);
   dibujarGraficos();
 }
@@ -196,7 +201,15 @@ function render() {
   C = E.calcular(DB);
   renderResumen(); renderVendidoProd(); renderLista(); llenarSelects(); renderCompras(); renderVentas(); previewCompra(); previewVenta(); renderGanancias();
   $('#categorias').innerHTML = categorias().map((c) => `<option value="${esc(c)}">`).join('');
-  maquina.poner(DB.productos.filter((p) => p.activo).map((p) => de(p.id)));
+  maquina.poner(DB.productos.filter((p) => p.activo).map((p) => de(p.id)), masVendido());
+  codigos.actualizar();
+}
+// El que más unidades ha vendido; si empatan, el que se vendió más recientemente.
+function masVendido() {
+  const ultima = {};
+  ventas().forEach((v) => { if (v.fecha > (ultima[v.productoId] || '')) ultima[v.productoId] = v.fecha; });
+  const p = DB.productos.filter((q) => q.activo && C.productos[q.id].vendido > 0).sort((a, b) => C.productos[b.id].vendido - C.productos[a.id].vendido || (ultima[b.id] > ultima[a.id] ? 1 : -1))[0];
+  return p ? p.id : null;
 }
 
 // ---------- resumen ----------
@@ -249,7 +262,7 @@ function llenar(id, donde) {
   const p = P[id], q = de(id), s = C.productos[id], e = estado(q), esperado = p.precioRef > 0 && s.comprado ? (p.precioRef - s.costoProm) / p.precioRef : null;
   const dice = { bien: q.n === 1 ? 'disponible' : 'disponibles', poco: (q.n === 1 ? 'disponible' : 'disponibles') + ',<br>por agotarse', cero: 'Agotado', nuevo: 'Sin compras<br>todavía' }[e];
   donde.innerHTML = `<div class="repisa"><p class="quedan ${e}"><b>${q.n}</b><span>${dice}</span></p>${p.precioRef ? `<span class="precio">${corto(p.precioRef)}</span>` : ''}</div>
-<div class="detalle"><div><p class="de">${esc([p.marca, p.categoria].filter(Boolean).join(' · '))}</p><h2>${esc(p.nombre)}</h2></div>
+<div class="detalle"><div><p class="de">${esc([p.marca, p.categoria].filter(Boolean).join(' · '))}${id === maquina.caliente ? `<span class="mas-vendido">${ico('fuego', 14)}El más vendido</span>` : ''}</p><h2>${esc(p.nombre)}</h2></div>
 <dl class="datos"><div><dt>Costo promedio</dt><dd>${s.comprado ? money(s.costoProm) : '—'}</dd></div><div><dt>Valor en stock</dt><dd>${money(s.valor)}</dd></div><div><dt>Margen esperado</dt><dd class="${esperado === null ? '' : sign(esperado)}">${esperado === null ? '—' : pct(esperado)}</dd></div><div><dt>Vendidas</dt><dd>${s.vendido}</dd></div><div><dt>Vendido</dt><dd>${money(s.ingreso)}</dd></div><div><dt>Ganancia</dt><dd class="${sign(s.ganancia)}">${money(s.ganancia)}</dd></div></dl>
 <div class="otras">${s.kardex.length ? `<button type="button" data-movs="${id}">${ico('lista', 14)}Ver movimientos</button>` : ''}<button type="button" data-editprod="${id}">${ico('lapiz', 14)}Editar producto</button></div></div>
 <div class="pie"><button type="button" class="accion" data-rapido="venta"${q.n > 0 ? '' : ' disabled'}>${ico('etiqueta', 18)}Vender</button><button type="button" class="accion entra" data-rapido="compra">${ico('entra', 18)}Comprar</button></div>`;
@@ -610,5 +623,6 @@ $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target ==
 $('#stock-q').addEventListener('input', function () { st.q = this.value; renderLista(); });
 
 maquina = new Maquina({ caja: $('#maquina'), boton: $('#clima'), parlante: $('#sonido'), panel: $('#panel-cielo'), llenar, nuevo: () => abrirFormProducto(null), alCerrar: () => { if (rapido) { rapido = null; setTimeout(() => maquina.pintarFicha(), 340); } } });
+codigos = montarCodigos({ $, api, money, corto, pct, esc, hoy, toast, seguro, ocupado, mgPill, productos: () => (DB ? DB.productos.filter((p) => p.activo).map((p) => ({ nombre: p.nombre, precio: p.precioRef || 0, costo: C.productos[p.id].comprado ? C.productos[p.id].costoProm : 0 })) : []) });
 if (EJEMPLO) $('.top').insertAdjacentHTML('beforeend', '<span class="ejemplo">Datos de ejemplo</span>');
 iniciar();

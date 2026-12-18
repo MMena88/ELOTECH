@@ -2,6 +2,7 @@
 import { Ambiente } from './ambiente.mjs';
 import { ESPACIO, MARCO, Y0, medidas, sinMovimiento } from './calle.mjs';
 import { chico, grande, hoja, hondo, lienzo } from './dibujos.mjs';
+import { Fuego, silueta } from './fuego.mjs';
 import { ico } from './iconos.mjs';
 
 const AQUI = new URL('./arte/', import.meta.url).href, [AN, AL] = ESPACIO, [IZQ, CAB, , PIE] = MARCO;
@@ -55,6 +56,9 @@ export class Maquina {
     this.piezas = hoja('carril').then((img) => { this.hoja = img; this.dibujarTodo(); });
     this.ve.toca.textContent = 'TOCÁ UN PRODUCTO';
     setInterval(() => { if (this.visible) this.anunciar(); }, 3600);
+    // El más vendido arde en su espacio. Con poco movimiento queda un solo cuadro.
+    this.fuego = new Fuego(lienzo(1, 1), lienzo(1, 1), { lado: 3 });
+    setInterval(() => { if (this.visible && !document.hidden && !sinMovimiento()) this.avivar(); }, 80);
   }
   mostrar(si) {
     if (si === !!this.visible) return;
@@ -66,8 +70,9 @@ export class Maquina {
     this.pintarCapa();
   }
   // lista: [{id, nombre, n, min, comprado, p}]. Se guarda lo nuevo, pero si hay una venta o una compra en marcha se dibuja al terminar.
-  poner(lista) {
-    this.lista = lista;
+  // caliente: el que más se ha vendido.
+  poner(lista, caliente) {
+    this.lista = lista; this.caliente = caliente;
     if (!lista.some((q) => q.id === this.sel)) this.sel = lista.length ? lista[0].id : null;
     if (this.ocupada) return;
     this.medir();
@@ -146,15 +151,34 @@ export class Maquina {
     [...this.ve.vitrina.children].forEach((b, k) => { if (b.classList.contains('hueco')) this.dibujar(b, k, this.lista[k]); });
   }
   async dibujar(b, k, q) {
-    if (q) b.setAttribute('aria-label', q.nombre + ': ' + (q.n > 0 ? unidades(q.n) + (estado(q) === 'poco' ? ', por agotarse' : '') : q.comprado ? 'agotado' : 'sin compras todavía'));
+    if (q) b.setAttribute('aria-label', q.nombre + ': ' + (q.n > 0 ? unidades(q.n) + (estado(q) === 'poco' ? ', por agotarse' : '') : q.comprado ? 'agotado' : 'sin compras todavía') + (q.id === this.caliente ? ', el más vendido' : ''));
     else if (k === this.lista.length) b.setAttribute('aria-label', 'Agregar un producto nuevo');
     const tira = q && await this.tira(q.p);
     if (!b.isConnected) return;
-    this.pintarCarril(b.firstChild, k % this.m.m % 3, tira, q ? q.n : 0, { seña: q ? estado(q) : k === this.lista.length ? 'mas' : '' });
+    const arde = q && q.id === this.caliente && q.n > 0;
+    if (arde) this.prender(await chico(q.p), q);
+    this.pintarCarril(b.firstChild, k % this.m.m % 3, tira, q ? q.n : 0, { seña: q ? estado(q) : k === this.lista.length ? 'mas' : '', fuego: arde });
+  }
+  // ---- El fuego del más vendido ----
+  prender(dibujo, q) {
+    const sello = [q.id, q.p.nombre, q.p.imagen].join('|');
+    if (this.fuego.sello === sello) return;
+    this.fuego.sello = sello;
+    // La foto de otra página no deja leer sus puntos: arde una forma parecida.
+    try { this.fuego.poner(silueta(dibujo, 0, 0, 22, 26)); } catch (e) { const c = lienzo(22, 26), g = c.getContext('2d'); g.fillRect(2, 5, 18, 20); this.fuego.poner(silueta(c, 0, 0, 22, 26)); }
+    this.fuego.pintar(performance.now() / 1000);
+  }
+  async avivar() {
+    const k = this.lista.findIndex((q) => q.id === this.caliente), q = this.lista[k], b = q && this.espacio(q.id);
+    if (!b || q.n < 1 || this.ocupada || !this.fuego.cuadros || !this.hoja) return;
+    const tira = await this.tira(q.p);
+    if (this.ocupada || !b.isConnected) return;
+    this.fuego.pintar(performance.now() / 1000);
+    this.pintarCarril(b.firstChild, k % this.m.m % 3, tira, q.n, { seña: estado(q), fuego: true });
   }
   async tira(p) { const c = await chico(p); if (!c.tira) c.tira = hondo(c, VISIBLES, 0.085); return c.tira; }
   // n unidades, avanzando "pasa" lugares hacia adelante; "entra" es la que va llegando y "falta" cuánto le falta para posarse.
-  pintarCarril(tela, fondo, tira, n, { seña = '', pasa = 0, entra = -1, falta = 0 } = {}) {
+  pintarCarril(tela, fondo, tira, n, { seña = '', pasa = 0, entra = -1, falta = 0, fuego = false } = {}) {
     const g = tela.getContext('2d'), s = this.hoja, r = (c, a, b, e, f) => { g.fillStyle = c; g.fillRect(a, b, e, f); };
     g.clearRect(0, 0, AN, AL);
     g.drawImage(s, fondo * AN, 0, AN, AL, 0, 0, AN, AL);
@@ -167,9 +191,11 @@ export class Maquina {
     // De atrás hacia adelante: la mitad de arriba del resorte, la unidad que sostiene y, si el lugar está vacío, la mitad de abajo.
     for (let k = VISIBLES; k >= 0; k--) {
       if (k < VISIBLES) g.drawImage(s, k * 22, 58, 22, 20, 12 - LADO * k, 32 - SUBE * k, 22, 20);
+      if (fuego && !k) g.drawImage(this.fuego.atras, 12 - this.fuego.lado, REPISA - 26 - this.fuego.arriba);
       if (k < n && (k < VISIBLES || pasa)) g.drawImage(tira, Math.min(k, VISIBLES - 1) * 22, 0, 22, 26, 12 - Math.round(LADO * (k - pasa)), REPISA - 26 - Math.round(SUBE * (k - pasa)) - (k === entra ? Math.round(falta * 12) : 0), 22, 26);
       else if (k < VISIBLES) g.drawImage(s, k * 22, 78, 22, 20, 12 - LADO * k, 32 - SUBE * k, 22, 20);
     }
+    if (fuego) g.drawImage(this.fuego.frente, 12 - this.fuego.lado, REPISA - 26 - this.fuego.arriba);
   }
 
   // ---- Elegir ----

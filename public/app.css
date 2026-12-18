@@ -238,6 +238,40 @@ td.name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .period select{width:auto}
 .export-row{display:flex;flex-wrap:wrap;gap:10px}
 
+/* Códigos de descuento */
+.mas-vendido{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 7px 2px 5px;background:#ff7e22;color:#1d0b10;font-weight:800;vertical-align:1px}
+.mas-vendido svg{margin-top:-1px}
+.dos{display:grid;grid-template-columns:1fr 1fr;height:48px;background:var(--hondo);border:1px solid #493ea7;border-radius:4px;overflow:hidden}
+.dos label{position:relative;display:grid;cursor:pointer}
+.dos input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.dos span{display:grid;place-items:center;font-size:15px;font-weight:700;color:#ccc4ee}
+.dos input:checked+span{background:#74eef5;color:#0b0a2a}
+.dos input:focus-visible+span{outline:3px solid #ffb54f;outline-offset:-3px}
+#q-valor{-moz-appearance:textfield;appearance:textfield}
+#q-valor::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.money.al-final i{left:auto;right:13px}
+.money.al-final input{padding:0 34px 0 13px}
+#q-codigo{font:400 28px/1 var(--pixel);letter-spacing:1px;text-transform:uppercase}
+#q-codigo::placeholder{letter-spacing:1px}
+.boleto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 18px;background:#fff6e6;color:#1d1440;box-shadow:inset 0 6px #3ff0e4,inset 0 -6px #1aa9b8;-webkit-mask:radial-gradient(circle at 0 50%,#0000 8px,#000 8.5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 8px,#000 8.5px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 8px,#000 8.5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 8px,#000 8.5px) 100% 0/51% 100% no-repeat}
+.boleto span{font-size:13px;font-weight:700;color:#5d4a86}
+.boleto b{grid-column:1;font:400 34px/1 var(--pixel);letter-spacing:1px;overflow-wrap:anywhere}
+.boleto strong{grid-column:2;grid-row:1/3;font:400 46px/1 var(--pixel);color:#c93b16}
+.pv-titulo{margin-top:16px;font-size:14px;font-weight:650;color:#ddd6f8}
+.pv-nota{margin-top:10px;font-size:14px;color:var(--gris)}
+.pv-line.con-mg{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;align-items:center}
+.pv-line.con-mg .mg{font-size:22px;text-align:right}
+.aviso{margin:-4px 0 16px;max-width:70ch;font-size:15px}
+.codigos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.codigos .empty{grid-column:1/-1}
+.codigo{min-width:0}
+.codigo p{margin:9px 2px;font-size:14px;line-height:1.4;color:var(--gris)}
+.codigo-pie{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.codigo-pie .btn{min-height:44px;padding:0 13px}
+.codigo-pie .acts{margin:0 0 0 auto}
+.codigo:not(.vivo) .boleto{background:#cfc8e8;box-shadow:inset 0 6px #8d84bd,inset 0 -6px #6a609f}
+.codigo:not(.vivo) .boleto strong{color:#5d4a86}
+
 /* Ventanas */
 .sheet{width:min(560px,calc(100% - 24px));max-width:none;max-height:min(88dvh,860px);padding:0;overflow-y:auto;overscroll-behavior:contain;background:#171040;border:1px solid #6157bd;border-radius:8px;color:var(--hueso)}
 .sheet.chica{width:min(420px,calc(100% - 24px))}
