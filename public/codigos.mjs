@@ -5,7 +5,8 @@ import { ico } from './iconos.mjs';
 const TIENDA = [
   ['airpods', 'AirPods Pro 3', /airpods/], ['watch', 'Apple Watch SE 3', /apple watch|watch se/], ['timebox', 'TimeBox Evo', /timebox|divoom/], ['dji', 'DJI Mic Mini', /dji|mic mini/], ['spot', 'Echo Spot', /echo ?spot/],
   ['fire4k', 'Fire TV Stick 4K', /fire ?tv.*4k|4k.*fire/], ['firehd', 'Fire TV Stick HD', /fire ?tv/], ['echotime', 'Echo Time', /echo ?time/], ['sway', 'FreeSip Sway 30 oz', /sway|freesip/],
-  ['slider20', 'SmoothSip Slider 20 oz', /slider.*\b20\b|owala.*\b20 ?oz/], ['slider12', 'SmoothSip Slider 12 oz', /slider/]
+  ['slider20', 'SmoothSip Slider 20 oz', /slider.*\b20\b|owala.*\b20 ?oz/], ['slider12', 'SmoothSip Slider 12 oz', /slider/],
+  ['lentes', 'Oho Smart Glasses', /smart ?glasses|lentes|gafas/], ['magsafe', 'Anker MagSafe', /anker.*(magsafe|maggo)|(magsafe|maggo).*anker|power ?bank/], ['yeti', 'Logitech G Yeti GX', /yeti (gx|orb|nano|x\b)|blue yeti|logitech.*yeti/]
 ];
 const llano = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const enTienda = (p) => (TIENDA.find(([, , r]) => r.test(llano(p.nombre))) || [])[0];
