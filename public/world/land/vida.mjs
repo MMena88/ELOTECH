@@ -1,4 +1,4 @@
-// Lo que vive en la calle: el gato, el radio, la calcomanía del golpe y la puertita del teclado.
+// Lo que vive en la calle: el gato, el robot, el radio, la calcomanía del golpe y la puertita del teclado.
 // Se pintan en los mismos lienzos que la calle, con la luz de la hora, y cada uno avisa dónde está para poder tocarlo.
 import { azar, entre, sorteo } from './cielo.mjs';
 
@@ -27,18 +27,18 @@ class Lamina {
 
 // ---------- El gato ----------
 // Cada cuadro mide 36 por 26, con las patas en la fila 25; hay ocho por fila.
-const POSE = Object.fromEntries('anda0 anda1 anda2 anda3 anda4 anda5 corre0 corre1 corre2 corre3 sentado cierra cola der izq lame0 lame1 duerme0 duerme1 asoma asomac asomad asomai susto0 susto1'.split(' ').map((n, i) => [n, i]));
-// Dónde quedan los ojos en cada pose, para que brillen de noche.
-const OJOS = { sentado: [[12, 9], [19, 9]], cola: [[12, 9], [19, 9]], der: [[12, 9], [19, 9]], izq: [[12, 9], [19, 9]], asoma: [[12, 16], [19, 16]], asomad: [[12, 16], [19, 16]], asomai: [[12, 16], [19, 16]] };
+const POSE = Object.fromEntries('anda0 anda1 anda2 anda3 anda4 anda5 corre0 corre1 corre2 corre3 sentado cierra cola der izq lame0 lame1 duerme0 duerme1 asoma asomac asomad asomai susto0 susto1 mimo feliz ladea ladeab asomam cola1'.split(' ').map((n, i) => [n, i]));
+// Dónde empieza el ojo izquierdo en cada pose; el derecho queda nueve cuadritos más allá y, con la cabeza de lado, más abajo o más arriba. De noche, el brillo de los ojos no se apaga.
+const OJOS = { sentado: [12, 9], cola: [12, 9], cola1: [12, 9], der: [13, 9], izq: [11, 9], ladea: [12, 9, 2], ladeab: [12, 11, -2], asoma: [12, 15], asomad: [13, 15], asomai: [11, 15], anda0: [20, 12], anda1: [20, 13], anda2: [20, 11], anda3: [20, 12], anda4: [20, 13], anda5: [20, 11], corre0: [20, 11], corre1: [20, 12], corre2: [20, 12], corre3: [20, 10] };
 const CORAZON = [['#14184e', [1, 0, 2, 1], [4, 0, 2, 1], [0, 1, 7, 3], [1, 4, 5, 1], [2, 5, 3, 1], [3, 6, 1, 1]], ['#ff7fb0', [1, 1, 2, 2], [4, 1, 2, 2], [1, 2, 5, 2], [2, 4, 3, 1], [3, 5, 1, 1]], ['#ffd6e6', [1, 1, 1, 1]]];
 const PISO = 247, TECHO = 11, BANDEJA = [87, 184, 67, 17];
 export class Gato {
   // ver(): qué parte del dibujo se ve, [x0, y0, x1, y1]; llueve(): cuánta agua cae; radio(): dónde está el radio; ocupada(): si la bandeja está en uso.
-  constructor(q) { this.q = q; this.resta = azar(6, 13); this.acto = null; this.x = 0; this.corazones = []; }
+  constructor(q) { this.q = q; this.resta = azar(6, 13); this.acto = null; this.x = 0; this.mimo = 0; this.corazones = []; }
   get esta() { return !!this.acto; }
   caja() {
     if (!this.acto) return null;
-    const alto = this.pose.startsWith('duerme') ? 13 : this.donde === 'bandeja' ? 18 : 25;
+    const alto = this.pose.startsWith('duerme') ? 15 : this.donde === 'bandeja' ? 18 : 25;
     return [this.x + 4, this.pie - alto, 28, alto];
   }
   // ---- Qué hace ----
@@ -55,10 +55,10 @@ export class Gato {
   empezar(cual = this.escoger()) {
     if (!cual) { this.resta = 10; return; }
     const [x0, , x1] = this.q.ver();
-    this.veces = 0; this.baja = 0; this.reves = false; this.huye = false; this.donde = cual;
+    this.veces = this.mimo = 0; this.baja = 0; this.reves = false; this.huye = false; this.donde = cual;
     this.pose = { acera: 'anda0', bandeja: 'asoma' }[cual] || 'sentado';
     if (cual === 'acera') {
-      const va = Math.random() < 0.5 ? 1 : -1, para = azar(Math.max(x0 + 6, 88), Math.min(x1 - 42, 138));
+      const va = Math.random() < 0.5 ? 1 : -1, para = azar(Math.max(x0 + 6, 106), Math.min(x1 - 42, 138));
       this.pie = PISO; this.x = va > 0 ? x0 - 38 : x1 + 4;
       this.pasos = [['anda', para], ['sienta', azar(6, 12)], ['anda', Math.random() < 0.7 ? (va > 0 ? x1 + 6 : x0 - 40) : (va > 0 ? x0 - 40 : x1 + 6)]];
     } else if (cual === 'techo') {
@@ -80,7 +80,7 @@ export class Gato {
   // Algo lo asustó: sale corriendo, o se esconde si está arriba o en la bandeja.
   asustar() {
     if (!this.acto || this.huye) return;
-    this.huye = true;
+    this.huye = true; this.mimo = 0;
     const [x0, , x1] = this.q.ver();
     this.pasos = this.donde === 'acera' ? [['susto', 0.45], ['corre', this.x > (x0 + x1) / 2 ? x1 + 8 : x0 - 42]] : [['susto', 0.4], ['baja']];
     this.sigue();
@@ -90,7 +90,8 @@ export class Gato {
     if (!this.acto || this.huye) return '';
     this.veces++;
     if (this.veces > 3) { this.asustar(); return 'bufa'; }
-    for (let i = 0; i < 2; i++) this.corazones.push({ x: this.x + 12 + 8 * i, y: this.pie - (this.pose.startsWith('duerme') ? 14 : 26), v: -i * 0.25 });
+    for (let i = 0; i < 2; i++) this.corazones.push({ x: this.x + 12 + 8 * i, y: this.pie - (this.pose.startsWith('duerme') ? 16 : 26), v: -i * 0.25 });
+    this.mimo = 2.4;
     if (this.hace === 'duerme') { this.hace = 'sienta'; this.hasta = azar(4, 7); this.va = 0; return 'ronronea'; }
     if (this.hace === 'anda' && this.donde === 'acera') { this.pasos.unshift(['anda', this.hasta]); this.hace = 'sienta'; this.hasta = azar(3, 5); this.va = 0; }
     this.cara = 0; this.gesto = 0;
@@ -122,13 +123,15 @@ export class Gato {
   }
   // Sentado o asomado: parpadea, mueve la cola, mira a los lados y de vez en cuando se lava la cara.
   mirar(dt) {
+    const dentro = this.hace === 'asoma';
+    // Con una caricia se le agrandan los ojos y después los cierra de gusto.
+    if (this.mimo > 0) { this.mimo -= dt; this.cara = 0; this.gesto = 0.4; this.pose = dentro ? 'asomam' : this.mimo > 1.1 ? 'mimo' : 'feliz'; return; }
     if ((this.gesto -= dt) <= 0) {
-      const dentro = this.hace === 'asoma';
-      this.cara = this.cara ? 0 : sorteo(dentro ? { cierra: 4, der: 3, izq: 3 } : { cierra: 4, cola: 4, der: 2, izq: 2, lame: 2 });
-      this.gesto = !this.cara ? azar(0.7, 2) : this.cara === 'cierra' ? 0.16 : this.cara === 'lame' ? 2.2 : this.cara === 'cola' ? 0.35 : azar(0.7, 1.3);
+      this.cara = this.cara ? 0 : sorteo(dentro ? { cierra: 4, der: 3, izq: 3 } : { cierra: 4, cola: 4, ladea: 2, ladeab: 2, der: 1, izq: 1, lame: 2 });
+      this.gesto = !this.cara ? azar(0.7, 2) : this.cara === 'cierra' ? 0.16 : this.cara === 'lame' ? 2.2 : this.cara === 'cola' ? 1.1 : azar(0.8, 1.6);
     }
-    if (this.hace === 'asoma') this.pose = { cierra: 'asomac', der: 'asomad', izq: 'asomai' }[this.cara] || 'asoma';
-    else this.pose = this.cara === 'lame' ? 'lame' + (Math.floor(this.va * 5) % 2) : this.cara || 'sentado';
+    if (dentro) this.pose = { cierra: 'asomac', der: 'asomad', izq: 'asomai' }[this.cara] || 'asoma';
+    else this.pose = this.cara === 'lame' ? 'lame' + (Math.floor(this.va * 5) % 2) : this.cara === 'cola' ? (Math.floor(this.va * 5) % 2 ? 'cola' : 'cola1') : this.cara || 'sentado';
     if (this.va >= this.hasta) this.sigue();
   }
   // ---- Pintura ----
@@ -147,23 +150,64 @@ export class Gato {
       // La tapa abierta: adentro está oscuro.
       g.fillStyle = '#0b0926'; g.fillRect(a - X0, b - Y0, w, h); g.fillStyle = '#1a1650'; g.fillRect(a - X0, b - Y0 + h - 3, w, 3); g.fillStyle = '#2b2570'; g.fillRect(a - X0, b - Y0 + h - 1, w, 1);
     } else if (tapa) { g.beginPath(); g.rect(x - 4, -10, 48, this.pie - Y0 + 10); g.clip(); }
-    if (this.hace === 'ojos') this.brillan(g, 'asoma', x, y + 3, this.va % 1.1 < 0.12 ? 0 : 1); else {
+    if (this.hace === 'ojos') { if (this.va % 1.1 > 0.12) this.ojosEnLoOscuro(g, x, y + 3); } else {
       if (this.reves) { g.translate(x + 36, y + this.baja); g.scale(-1, 1); } else g.translate(x, y + this.baja);
       g.drawImage(hoja, i % 8 * 36, Math.floor(i / 8) * 26, 36, 26, 0, 0, 36, 26);
-      if (oscuro) this.brillan(g, this.pose, 0, 0, 1);
+      if (oscuro) this.brillo(g);
       if (this.hace === 'duerme') this.zeta(g);
     }
     g.restore();
   }
-  brillan(g, pose, x, y, si) { if (!si) return; (OJOS[pose] || []).forEach(([a, b]) => { g.fillStyle = '#8df5a8'; g.fillRect(x + a, y + b, 2, 2); g.fillStyle = '#14184e'; g.fillRect(x + a + (pose.endsWith('d') || pose === 'der' ? 1 : 0), y + b, 1, 2); }); }
+  brillo(g) { const [x, y, d = 0] = OJOS[this.pose] || []; if (x === undefined) return; g.fillStyle = '#ffffff'; g.fillRect(x, y, 3, 1); g.fillRect(x + 9, y + d, 3, 1); }
+  // Antes de asomarse, adentro de la bandeja solo se le ven los ojos.
+  ojosEnLoOscuro(g, x, y) { const [a, b] = OJOS.asoma; for (const k of [0, 9]) [['#8df5a8', 0, 0, 3, 4], ['#14184e', 1, 1, 1, 2], ['#ffffff', 0, 0, 1, 1]].forEach(([c, dx, dy, w, h]) => { g.fillStyle = c; g.fillRect(x + a + k + dx, y + b + dy, w, h); }); }
   zeta(g) {
-    for (const k of [0, 1]) { const u = (this.va / 2.6 + k * 0.5) % 1, x = Math.round(5 - 5 * u + 1.5 * Math.sin(u * 7)), y = Math.round(11 - 13 * u), n = u < 0.5 ? 3 : 4; g.globalAlpha = u < 0.8 ? 1 : 0.5; g.fillStyle = '#d6f4ff'; g.fillRect(x, y, n, 1); g.fillRect(x, y + n - 1, n, 1); for (let i = 1; i < n - 1; i++) g.fillRect(x + n - 1 - i, y + i, 1, 1); }
+    for (const k of [0, 1]) { const u = (this.va / 2.6 + k * 0.5) % 1, x = Math.round(5 - 5 * u + 1.5 * Math.sin(u * 7)), y = Math.round(9 - 13 * u), n = u < 0.5 ? 3 : 4; g.globalAlpha = u < 0.8 ? 1 : 0.5; g.fillStyle = '#d6f4ff'; g.fillRect(x, y, n, 1); g.fillRect(x, y + n - 1, n, 1); for (let i = 1; i < n - 1; i++) g.fillRect(x + n - 1 - i, y + i, 1, 1); }
     g.globalAlpha = 1;
   }
   corazon(g, x, y, v) {
     g.globalAlpha = v < 0.9 ? 1 : 0.5;
     CORAZON.forEach(([c, ...r]) => { g.fillStyle = c; r.forEach(([a, b, w, h]) => g.fillRect(x + a, y + b, w, h)); });
     g.globalAlpha = 1;
+  }
+}
+
+// ---------- El robot ----------
+// El asistente de GUME, calcado del dibujo original: 20 por 21 cuadritos, una pose al lado de la otra. Lo único que cambia es su pantalla.
+const ROSTRO = Object.fromEntries('normal parpadea izq arriba habla feliz piensa0 piensa1 piensa2 pregunta corazon listo paso0 paso1'.split(' ').map((n, i) => [n, i]));
+// Se para delante de la máquina, abajo de la bandeja. Si la ventana es tan baja que ahí no se vería, se para junto al costado de la máquina, donde no tapa los productos.
+export const lugarDelRobot = ([, , , y1]) => (y1 < 226 ? { x: 53, pie: Math.max(40, Math.floor(y1) - 2) } : { x: 86, pie: Math.min(PISO, Math.floor(y1) - 2) });
+export class Robot {
+  constructor() { this.t = this.va = this.queda = this.sube = this.baja = 0; this.hace = 'espera'; this.cara = 'normal'; this.falta = azar(1.5, 3); this.brinco = 9; }
+  // espera, habla, piensa, pregunta, feliz, corazon o listo. Con tiempo, al terminar vuelve solo a esperar.
+  poner(hace, segundos = 0) { this.hace = hace; this.queda = segundos; this.va = 0; if (hace === 'feliz' || hace === 'corazon' || hace === 'listo') this.brinco = 0; this.mirar(0); }
+  pasar(dt) {
+    this.t += dt; this.va += dt; this.brinco += dt;
+    if (this.queda > 0 && (this.queda -= dt) <= 0) this.poner('espera');
+    this.baja = Math.floor(this.t * 1.7) % 2;
+    this.sube = this.brinco < 0.76 ? Math.round(5 * Math.abs(Math.sin(this.brinco / 0.38 * Math.PI))) : 0;
+    this.mirar(dt);
+  }
+  mirar(dt) {
+    const h = this.hace;
+    if (h === 'habla') this.cara = Math.floor(this.va * 8) % 2 ? 'habla' : 'normal';
+    else if (h === 'piensa') this.cara = 'piensa' + Math.floor(this.va * 3) % 3;
+    else if (h !== 'espera') this.cara = h;
+    else if ((this.falta -= dt) <= 0) { this.cara = this.cara === 'normal' ? sorteo({ parpadea: 6, arriba: 2, izq: 2 }) : 'normal'; this.falta = this.cara === 'parpadea' ? 0.14 : this.cara === 'normal' ? azar(1.2, 3.4) : azar(0.6, 1.2); } else if (!(this.cara in { normal: 1, parpadea: 1, arriba: 1, izq: 1 })) this.cara = 'normal';
+  }
+  // hoja va con la luz de la calle; img es el dibujo con sus colores, para la pantalla, que alumbra sola.
+  dibujar(g, hoja, img, x, y) {
+    const i = ROSTRO[this.cara] * 20, arriba = y - this.sube, cabeza = arriba + (this.sube ? 0 : this.baja);
+    g.drawImage(hoja, i, 13, 20, 8, x, arriba + 13, 20, 8);
+    g.drawImage(hoja, i, 0, 20, 13, x, cabeza, 20, 13);
+    if (img !== hoja) g.drawImage(img, i + 6, 3, 10, 8, x + 6, cabeza + 3, 10, 8);
+  }
+  pintar(g, { robot }, luz, oscuro, { x, pie }, X0, Y0) {
+    const hoja = robot.con(luz);
+    if (!hoja) return;
+    const a = x - X0, b = pie - 20 - Y0;
+    if (oscuro) { g.fillStyle = '#00e676'; [[3, 19, 14, 0.2], [0, 20, 20, 0.3], [-3, 21, 26, 0.2]].forEach(([dx, dy, w, v]) => { g.globalAlpha = v; g.fillRect(a + dx, b + dy, w, 1); }); g.globalAlpha = 1; }
+    this.dibujar(g, hoja, robot.img, a, b);
   }
 }
 
@@ -194,13 +238,14 @@ export class Radio {
 export const CALCO = [117, 204, 19, 17], PUERTITA = [160, 162, 21, 15];
 export class Vida {
   constructor(q) {
-    this.q = q; this.radio = new Radio(); this.t = 0; this.abierta = false; this.impacto = 9;
+    this.q = q; this.radio = new Radio(); this.robot = new Robot(); this.t = 0; this.abierta = false; this.impacto = 9;
     this.gato = new Gato({ ...q, radio: () => this.lugar() });
     const llega = () => q.repintar();
-    this.laminas = { gato: new Lamina('gato', llega), radio: new Lamina('radio', llega), cosas: new Lamina('cosas', llega) };
+    this.laminas = { gato: new Lamina('gato', llega), robot: new Lamina('robot', llega), radio: new Lamina('radio', llega), cosas: new Lamina('cosas', llega) };
   }
   lugar() { return lugarDelRadio(this.q.ver()); }
-  pasar(dt) { this.t += dt; this.impacto += dt; if (!this.q.quieto()) this.gato.pasar(dt); this.radio.pasar(dt, this.q.emisora(), this.q.pulso()); }
+  lugarDelRobot() { return lugarDelRobot(this.q.ver()); }
+  pasar(dt) { this.t += dt; this.impacto += dt; if (!this.q.quieto()) { this.gato.pasar(dt); this.robot.pasar(dt); } this.radio.pasar(dt, this.q.emisora(), this.q.pulso()); }
   // capa: atras (detrás de los productos), acera (detrás del hidrante) o frente.
   pintar(g, capa, { luz, sombra, X0, Y0 }) {
     const color = luzDeCalle(luz, sombra), oscuro = sombra > 0.3 || ['noche', 'madrugada', 'anochecer'].includes(luz.t < 0.5 ? luz.a : luz.b), { cosas } = this.laminas;
@@ -218,6 +263,7 @@ export class Vida {
     if (capa === 'frente') {
       // Con poco movimiento nadie llama a pasar(): el radio se entera aquí de qué emisora hay.
       if (this.q.quieto()) this.radio.emisora = this.q.emisora();
+      this.robot.pintar(g, this.laminas, color, oscuro, this.lugarDelRobot(), X0, Y0);
       this.radio.pintar(g, this.laminas, color, this.lugar(), X0, Y0);
       if (this.impacto < 0.28 && !this.q.quieto()) this.estrella(g, CALCO[0] + 9 - X0, CALCO[1] + 8 - Y0);
     }

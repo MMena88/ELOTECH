@@ -251,6 +251,7 @@ const RUIDOS = {
   },
   cae: ({ tono, soplo }) => { tono({ hz: [740, 260], dura: 0.2, v: 0.06 }); tono({ tipo: 'sine', hz: [170, 80], en: 0.22, dura: 0.14, v: 0.22 }); soplo({ en: 0.22, dura: 0.04, v: 0.08, hz: 1400 }); },
   tecla: ({ tono }, k = 0) => tono({ tipo: 'square', hz: 520 * Math.pow(2, (k % 12) / 24), dura: 0.06, v: 0.045, filtro: ['lowpass', 2600] }),
+  bip: ({ tono }) => [[880, 0], [1318.5, 0.09]].forEach(([hz, en]) => tono({ tipo: 'square', hz: [hz, hz * 1.04], en, dura: 0.08, v: 0.045, filtro: ['lowpass', 3200] })),
   premio: ({ tono }) => [523.25, 659.26, 783.99, 1046.5, 1318.5].forEach((hz, i) => tono({ tipo: 'square', hz, en: i * 0.075, dura: i === 4 ? 0.4 : 0.11, v: 0.05, filtro: ['lowpass', 3800] })),
   error: ({ tono }) => [196, 155.6].forEach((hz, i) => tono({ tipo: 'square', hz, en: i * 0.14, dura: 0.16, v: 0.06, filtro: ['lowpass', 1200] })),
   puerta: ({ tono, soplo }) => { soplo({ dura: 0.03, v: 0.24, hz: 2100, q: 3 }); tono({ hz: [300, 520], en: 0.03, dura: 0.09, v: 0.04 }); },

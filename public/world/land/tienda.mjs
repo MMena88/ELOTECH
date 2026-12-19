@@ -50,6 +50,9 @@ export function miniatura(id, color = '') {
   return `<span class="mini" aria-hidden="true" style="background-position:${-(i % 8) * 44}px ${-Math.floor(i / 8) * 52}px"></span>`;
 }
 
+// Lo que el asistente sabe de cada producto, con el precio de hoy.
+export const fichas = () => PRODUCTOS.map((p) => ({ id: p.id, nombre: SKU[p.id].name, marca: SKU[p.id].brand, clase: SKU[p.id].category, precio_c: SKU[p.id].price, precio: precio(SKU[p.id]), texto: p.texto, specs: p.specs, colores: p.colores ? p.colores.map(([n]) => n) : [] }));
+
 // Un botón transparente encima de algo pintado en la calle, con un margen para el dedo.
 const toque = (que, [x, y, w, h], m, nombre) => `<button type="button" class="toque" data-toque="${que}" aria-label="${nombre}" style="left:${(x - m) * 3}px;top:${(y - m) * 3}px;width:${(w + 2 * m) * 3}px;height:${(h + 2 * m) * 3}px"></button>`;
 const calle = () => `<h1 class="oculto">Tienda GUME: elegí un producto de la máquina</h1>
@@ -66,8 +69,9 @@ const calle = () => `<h1 class="oculto">Tienda GUME: elegí un producto de la m�
 <div class="letrero" aria-live="polite"><span></span><b></b></div>
 <div class="puerta"><img src="${AQUI}puerta.webp" alt=""><canvas class="fuego"></canvas><span class="chicos"></span><canvas class="fuego"></canvas><span class="cosa"></span></div>
 <canvas class="escena" aria-hidden="true"></canvas>
-${toque('golpe', CALCO, 3, 'Darle un golpe a la máquina')}${toque('teclado', PUERTITA, 3, 'Placa de la máquina')}${toque('radio', [0, 0, 38, 30], 0, 'Radio')}<button type="button" class="toque" data-toque="gato" tabindex="-1" aria-hidden="true" hidden></button>
+${toque('golpe', CALCO, 3, 'Darle un golpe a la máquina')}${toque('teclado', PUERTITA, 3, 'Placa de la máquina')}${toque('radio', [0, 0, 38, 30], 0, 'Radio')}${toque('robot', [0, 0, 24, 25], 0, 'Asistente GUME: te ayudo a comprar')}<button type="button" class="toque" data-toque="gato" tabindex="-1" aria-hidden="true" hidden></button>
 <div class="cartelito" role="status"></div>
+<button type="button" class="globo" tabindex="-1" aria-hidden="true"><span><b></b></span><i></i></button>
 <div class="suelo"></div>
 </div></div></div>`;
 const ficha = () => `<div class="ficha-capa">
@@ -84,12 +88,12 @@ const ficha = () => `<div class="ficha-capa">
 
 export class Tienda {
   // caja: donde va la máquina; agregar(id, color): lo mete a la bolsa y devuelve si se pudo.
-  // golpe: hay() dice si queda el de hoy y dar() lo gasta y cuenta qué cayó; alCaer: cuando cayó una semilla; teclado: abre el teclado escondido.
-  constructor({ caja, boton, parlante, panel, agregar, golpe, alCaer, teclado }) {
-    Object.assign(this, { caja, meter: agregar, golpe, alCaer, abrirTeclado: teclado, sel: 'airpods', fase: 'quieta', abierta: false, foto: false, colores: {}, reloj: [], cosa: null, caliente: null, visto: [42, -40, 198, 250] });
+  // golpe: hay() dice si queda el de hoy y dar() lo gasta y cuenta qué cayó; alCaer: cuando cayó una semilla; teclado: abre el teclado escondido; asistente: abre el chat del robot.
+  constructor({ caja, boton, parlante, panel, agregar, golpe, alCaer, teclado, asistente }) {
+    Object.assign(this, { caja, meter: agregar, golpe, alCaer, abrirTeclado: teclado, abrirAsistente: asistente, sel: 'airpods', fase: 'quieta', abierta: false, foto: false, colores: {}, reloj: [], cosa: null, caliente: null, visto: [42, -40, 198, 250] });
     caja.innerHTML = calle() + ficha();
     const q = (s) => caja.querySelector(s);
-    this.ve = { calle: q('.calle'), alto: q('.calle-alto'), mundo: q('.mundo'), huecos: [...caja.querySelectorAll('.hueco')], hora: q('.lcd-hora'), precio: q('.lcd-precio'), letrero: q('.letrero'), puerta: q('.puerta'), caido: q('.puerta .chicos'), capa: q('.ficha-capa'), ficha: q('.ficha'), etapas: q('.etapas'), producto: q('.producto'), grandes: q('.grandes'), fotos: q('.fotos'), detalle: q('.detalle'), cartel: q('.repisa .precio'), toca: q('.toca'), cosa: q('.cosa'), cartelito: q('.cartelito'), toques: Object.fromEntries([...caja.querySelectorAll('[data-toque]')].map((b) => [b.dataset.toque, b])) };
+    this.ve = { calle: q('.calle'), alto: q('.calle-alto'), mundo: q('.mundo'), huecos: [...caja.querySelectorAll('.hueco')], hora: q('.lcd-hora'), precio: q('.lcd-precio'), letrero: q('.letrero'), puerta: q('.puerta'), caido: q('.puerta .chicos'), capa: q('.ficha-capa'), ficha: q('.ficha'), etapas: q('.etapas'), producto: q('.producto'), grandes: q('.grandes'), fotos: q('.fotos'), detalle: q('.detalle'), cartel: q('.repisa .precio'), toca: q('.toca'), cosa: q('.cosa'), cartelito: q('.cartelito'), globo: q('.globo'), toques: Object.fromEntries([...caja.querySelectorAll('[data-toque]')].map((b) => [b.dataset.toque, b])) };
     const llamas = [...caja.querySelectorAll('.fuego')];
     this.fuegos = { hueco: new Fuego(llamas[0], llamas[1]), bandeja: new Fuego(llamas[2], llamas[3]), ficha: new Fuego(llamas[4], llamas[5], { arriba: 34, lado: 14, e: 2 }) };
     this.hojas = Object.fromEntries(['chicos', 'grandes'].map((n) => { const img = new Image(); img.onload = () => { img.lista = true; this.encender(); }; img.src = AQUI + n + '.webp'; return [n, img]; }));
@@ -99,6 +103,7 @@ export class Tienda {
     caja.addEventListener('click', (e) => {
       const hueco = e.target.closest('[data-hueco]'), b = e.target.closest('[data-maq]'), c = e.target.closest('[data-color]'), d = e.target.closest('[data-toque]');
       if (d) this.alTocar(d.dataset.toque);
+      if (e.target.closest('.globo')) this.alTocar('robot');
       if (hueco) { const [id, tono] = HUECOS[hueco.dataset.hueco]; this.elegir(id, tono); }
       if (b) this.tocar(b.dataset.maq);
       if (c) { this.colores[this.sel] = +c.dataset.color; this.pintarFicha(); this.pintarMaquina(); caja.querySelector('[data-color][aria-pressed=true]').focus({ preventScroll: true }); }
@@ -114,7 +119,7 @@ export class Tienda {
     this.visible = si;
     this.caja.hidden = !si;
     if (si) this.medir();
-    else { if (this.fase !== 'quieta') { this.parar(); Object.assign(this, { fase: 'quieta', abierta: false }); } clearTimeout(this.tCosa); this.cosa = null; this.caja.classList.remove('hablando'); }
+    else { if (this.fase !== 'quieta') { this.parar(); Object.assign(this, { fase: 'quieta', abierta: false }); } clearTimeout(this.tCosa); this.cosa = null; this.caja.classList.remove('hablando'); this.callarGlobo(); }
     this.ambiente.mostrar(si);
     if (si) this.pintarTodo();
   }
@@ -146,6 +151,9 @@ export class Tienda {
     const r = this.vida.lugar(), b = this.ve.toques.radio.style;
     b.left = r.x * 3 + 'px'; b.top = (r.y + 2) * 3 + 'px'; b.height = '84px';
     Object.assign(this.ve.cartelito.style, { left: (r.x + 19) * 3 + 'px', top: (r.y - 2) * 3 + 'px' });
+    const o = this.vida.lugarDelRobot();
+    Object.assign(this.ve.toques.robot.style, { left: (o.x - 2) * 3 + 'px', top: (o.pie - 23) * 3 + 'px' });
+    Object.assign(this.ve.globo.style, { left: (o.x + 10) * 3 + 'px', top: (o.pie - 24) * 3 + 'px' });
     this.pintarFicha();
   }
 
@@ -166,9 +174,22 @@ export class Tienda {
     if (que === 'gato') { const r = gato.tocar(); if (r) sonido.ruido(r); }
     if (que === 'radio') this.girarRadio();
     if (que === 'golpe') this.golpear();
+    if (que === 'robot') { this.callarGlobo(); this.vida.robot.poner('feliz', 1.2); this.vida.q.repintar(); sonido.ruido('bip'); this.ambiente.abrir(false); setTimeout(() => this.abrirAsistente(), sinMovimiento() ? 0 : 320); }
     if (que === 'teclado') { this.vida.abierta = true; this.vida.q.repintar(); sonido.ruido('puerta'); this.ambiente.abrir(false); setTimeout(() => this.abrirTeclado(), sinMovimiento() ? 0 : 260); }
   }
   cerrarTeclado() { this.vida.abierta = false; this.vida.q.repintar(); this.ve.toques.teclado.focus({ preventScroll: true }); }
+  // El robot se ofrece a ayudar: un globito por un momento. No habla encima de una ficha ni de otra ventana.
+  ofrecer(texto, segundos) {
+    if (!this.visible || this.abierta && !this.costado.matches || this.fase !== 'quieta' && !this.costado.matches || document.querySelector('dialog[open]')) return false;
+    const { globo } = this.ve, { robot } = this.vida;
+    globo.querySelector('b').textContent = texto;
+    globo.classList.add('sale');
+    robot.poner(/^¿/.test(texto) ? 'pregunta' : 'habla', segundos); this.vida.q.repintar();
+    clearTimeout(this.tGlobo);
+    this.tGlobo = setTimeout(() => this.callarGlobo(), segundos * 1000);
+    return true;
+  }
+  callarGlobo() { clearTimeout(this.tGlobo); if (!this.ve.globo.classList.contains('sale')) return; this.ve.globo.classList.remove('sale'); this.vida.robot.poner('espera'); this.vida.q.repintar(); }
   // Cada toque pasa a la emisora que sigue; después de la última se apaga.
   girarRadio() {
     // Si todo estaba en silencio, vuelve a la emisora en que se quedó.
@@ -248,6 +269,7 @@ export class Tienda {
   elegir(id, tono) {
     this.parar();
     this.ambiente.abrir(false);
+    this.callarGlobo();
     this.sel = id;
     if (tono !== null) this.colores[id] = tono;
     if (!this.costado.matches) this.foto = false;
@@ -283,6 +305,13 @@ export class Tienda {
     if (this.costado.matches) return;
     if (si) this.ve.detalle.scrollTop = 0;
     else if (this.antes && this.antes.isConnected) this.antes.focus({ preventScroll: true });
+  }
+  // Para el paseo del asistente: abre la ficha del más vendido sin que caiga nada, y después la guarda.
+  muestra(si) {
+    this.parar();
+    if (this.fase !== 'quieta') this.poner('quieta');
+    if (si) { this.sel = this.caliente || this.sel; this.foto = false; this.pintarFicha(); this.pintarMaquina(); }
+    if (!this.costado.matches) this.mostrarFicha(si);
   }
   cerrar() {
     this.parar();

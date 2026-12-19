@@ -7,6 +7,7 @@ import {ajustar,anotar,colores,recordar,resumen,vaciar} from './colores.mjs';
 import {codigo,cuanto,masVendido,quitar,rebaja,revisar} from './codigo.mjs';
 import {Tienda,miniatura} from './land/tienda.mjs';
 import {Teclado} from './land/teclado.mjs';
+import {Asistente} from './land/asistente.mjs';
 import {ico} from './land/iconos.mjs';
 
 const $=id=>document.getElementById(id);
@@ -96,12 +97,16 @@ const maquina=new Tienda({caja:$('maquina'),boton:$('clima'),parlante:$('sonido'
     msgDialog('¡Cayó una semilla!',account?`Es una ${f.name.toLowerCase()} de ${money(r.valor_c)}. Sembrala, dale agua ${f.days} días y cosechá tu GUME Cash.`:`Es una ${f.name.toLowerCase()} para tu granja de prueba. El cashback de verdad se gana con tu cuenta.`,btn(icon('sprout')+' Sembrarla','seeds')+(account?'':btn('Crear mi cuenta','account','crear','quiet'))+btn('Seguir en la tienda','close','','text-btn'));
   },
   teclado(){teclado.abrir();},
+  asistente(){asistente.abrir();},
   agregar(id,color){
   if(account&&units().length>=MAX_ORDER){alertUser('Cada pedido lleva hasta '+MAX_ORDER+' productos.');return false;}
   s=readState();if(!changeCart(s,id,1)){alertUser('Alcanzaste el máximo por producto.');return false;}
   anotar(id,color);persist();header();return true;
 }});
 const teclado=new Teclado({ruido:(que,dato)=>maquina.ambiente.sonido.ruido(que,dato),alCambiar(c){price=null;if(c)maquina.celebrar('−'+cuanto(c));},alCerrar(){maquina.cerrarTeclado();},verBolsa(){dispatch('cart','');}});
+// El robot que explica cómo se compra. Sabe qué hay en la bolsa y si la persona tiene cuenta, para contestar mejor.
+const asistente=new Asistente({tienda:maquina,ruido:(que,dato)=>maquina.ambiente.sonido.ruido(que,dato),conCuenta:()=>!!account,cuenta(){dispatch('account','crear');},irATienda(){if(section()!=='tienda')go('tienda');},
+  bolsa:()=>cartItems(s).map(({p,qty})=>{const c=colores(p.id,qty);return qty+' '+p.name+(c?' ('+c+')':'');}).join(', ')});
 masVendido(id=>maquina.calentar(id));
 // El código puesto, dentro de la bolsa: cuánto baja o por qué todavía no.
 function lineaCodigo(items,monto,motivo,dice='No aplica'){const c=codigo();return c?`<div class="con-codigo"><span>Código ${c.codigo} <button type="button" class="enlace" data-act="sin-codigo">Quitar</button>${motivo?`<small>${motivo}</small>`:''}</span><b>${monto?'−'+money(monto):dice}</b></div>`:'';}
@@ -244,6 +249,7 @@ function dispatch(action,value,trigger) {
   if(action==='sale-line'){acceso.otraLinea();return;}
   if(action==='requote'){requote();drawDialog();return;}
   if(action==='sin-codigo'){quitar();if(account)requote();drawDialog();return;}
+  if(action==='asistente'){asistente.abrir();return;}
   if(action==='guide'||action==='seeds'||action==='cart'||action==='fruit'){openDialog(action,value);return;}
   if(action==='navigate'){closeDialog();go(value);return;}
   if(action==='plots'){closeDialog();if(section()!=='granja')go('granja');focusPlots();return;}

@@ -35,7 +35,7 @@ export function misDatos(c){
 // ---------- Pedidos ----------
 const WHATSAPP='50379224623';
 const lista=p=>Object.entries(p.items.reduce((a,i)=>(a[i.nombre]=(a[i.nombre]||0)+1,a),{})).map(([n,q])=>(q>1?q+' × ':'')+n).join(' + ');
-const wa=texto=>`https://wa.me/${WHATSAPP}?text=`+encodeURIComponent(texto);
+export const wa=texto=>`https://wa.me/${WHATSAPP}?text=`+encodeURIComponent(texto);
 const conColores=t=>t?` Colores: ${t}.`:'';
 const conCodigo=(codigo,monto)=>codigo&&monto?` Código ${codigo}: −${money(monto)}.`:'';
 export const porWhatsapp=(p,nombre,colores=delPedido(p.folio),aparte)=>wa(`Hola GUME, soy ${nombre}. Quiero pagar mi pedido ${p.folio}: ${lista(p)}.${conCodigo(p.codigo,p.descuento_c)} Total ${money(p.total_c)}.${aparte?` Falta bajar mi código ${aparte.codigo}: −${money(aparte.monto)}.`:''}${conColores(colores)}`);

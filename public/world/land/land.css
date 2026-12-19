@@ -44,7 +44,7 @@
 html{transition:--tinta .9s steps(9),--velo .9s steps(9),--barra .9s steps(9),--filo .9s steps(9),--boton .9s steps(9),--botont .9s steps(9),--tab .9s steps(9),--marca .9s steps(9),--aqua .9s steps(9),--apagado .9s steps(9),--panel .9s steps(9),--panell .9s steps(9),--tecla .9s steps(9),--teclal .9s steps(9),--teclam .9s steps(9),--teclas .9s steps(9),--teclat .9s steps(9),--fondo .9s steps(9),--texto .9s steps(9),--suave .9s steps(9),--parrafo .9s steps(9),--semilla .9s steps(9),--semillas .9s steps(9),--premio .9s steps(9),--check .9s steps(9),--off .9s steps(9),--offt .9s steps(9),--offl .9s steps(9),--offs .9s steps(9),--borde .9s steps(9),--activo .9s steps(9)}
 
 /* Esquinas en escalerita */
-.tecla,.boton,.bolsa,.agregar,.semilla,.panel-cielo,.cajon,.tonos button span,.tonos button i{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
+.tecla,.boton,.bolsa,.agregar,.semilla,.panel-cielo,.cajon,.tonos button span,.tonos button i,.globo span,.globo b,.dice,.asis-ficha,.asis-escribir input,.guia{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
 .opcion,.repisa .precio,.rejilla button{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))}
 .marco,.marco>div,.marco>div>div,.ficha-dentro{clip-path:polygon(0 10px,2px 10px,2px 8px,4px 8px,4px 6px,6px 6px,6px 4px,8px 4px,8px 2px,10px 2px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 2px,calc(100% - 8px) 2px,calc(100% - 8px) 4px,calc(100% - 6px) 4px,calc(100% - 6px) 6px,calc(100% - 4px) 6px,calc(100% - 4px) 8px,calc(100% - 2px) 8px,calc(100% - 2px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 2px) calc(100% - 10px),calc(100% - 2px) calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) calc(100% - 2px),calc(100% - 10px) calc(100% - 2px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 2px),8px calc(100% - 2px),8px calc(100% - 4px),6px calc(100% - 4px),6px calc(100% - 6px),4px calc(100% - 6px),4px calc(100% - 8px),2px calc(100% - 8px),2px calc(100% - 10px),0 calc(100% - 10px))}
 .oculto{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
@@ -323,3 +323,68 @@ body.en-maquina{overflow:hidden;position:fixed;inset:0}
 .con-codigo .enlace{margin-left:8px;padding:0;min-height:0;font-size:14px}
 .con-codigo small{display:block;color:#ffcf98}
 @media(prefers-reduced-motion:reduce){.tiembla,.tiembla .hueco .chicos,.cosa.cae{animation:none}}
+
+/* El asistente: el globito del robot, la conversación y el paseo por la máquina */
+.toque[data-toque=robot]{z-index:3}
+.globo{position:absolute;z-index:4;margin:0;padding:0 0 8px;border:0;background:none;cursor:pointer;translate:-50% -100%;visibility:hidden;opacity:0;transform:translateY(6px)}
+.globo.sale{visibility:visible;opacity:1;transform:none;transition:opacity .18s steps(3),transform .18s steps(3)}
+.globo span{display:block;padding:3px;background:#14123e}
+.globo b{display:block;height:36px;padding:0 12px;background:#fff9c4;color:#14123e;box-shadow:inset 0 -4px #e6da8f;font:400 26px/33px var(--pixel);white-space:nowrap}
+.globo i{position:absolute;left:50%;bottom:0;width:15px;height:11px;margin-left:-8px;background:linear-gradient(#fff9c4 0 5px,#14123e 5px);clip-path:polygon(0 0,15px 0,15px 3px,12px 3px,12px 7px,9px 7px,9px 11px,6px 11px,6px 7px,3px 7px,3px 3px,0 3px)}
+.asistente{position:fixed;inset:auto 0;margin:0 auto;padding:3px;border:0;border-radius:0;width:min(440px,calc(100vw - 12px));max-width:none;max-height:none;overflow:hidden;background:var(--filo);color:var(--texto);box-shadow:none;font:400 16px/1.45 var(--text)}
+.asistente::backdrop{background:#04031299;backdrop-filter:none}
+.asistente button,.paseo button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.asistente :is(button,a,input,.asis-hilo):focus-visible,.paseo button:focus-visible{outline:3px solid #ffb54f;outline-offset:-3px}
+.asis-dentro{display:flex;flex-direction:column;height:100%;background:var(--fondo)}
+.asis-cabeza{flex:none;display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;background:var(--barra);color:var(--marca);box-shadow:inset 0 -3px var(--filo)}
+.asis-cabeza>div{min-width:0}
+.asis-cabeza h2{margin:0;font:400 30px/1 var(--pixel)}
+.asis-cabeza p{margin:4px 0 0;font-size:14px;line-height:1.2;color:var(--tab)}
+.asis-cabeza .tecla{flex:none;margin-left:auto}
+.asis-cuadro{flex:none;display:block;height:84px;padding-top:3px}
+.asis-cuadro canvas,.guia canvas{display:block;width:60px;height:81px;image-rendering:pixelated}
+.asis-hilo{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--borde) transparent}
+.asis-hilo>:first-child{margin-top:auto}
+.dice{flex:none;align-self:flex-start;max-width:90%;padding:10px 12px;background:var(--semilla);color:var(--texto);overflow-wrap:anywhere}
+.dice.persona{align-self:flex-end;background:#74eef5;color:#0b0a2a}
+.dice p{margin:0}.dice p+p{margin-top:6px}
+.dice ol{display:flex;flex-direction:column;gap:8px;margin:8px 0 0;padding:0;list-style:none;counter-reset:paso}
+.dice li{display:flex;gap:10px;counter-increment:paso}
+.dice li::before{content:counter(paso);flex:none;width:24px;height:24px;background:#ff9a4a;color:#1d0b10;font:400 24px/24px var(--pixel);text-align:center}
+.pensando{display:flex;gap:6px;padding:15px 14px}
+.pensando i{width:8px;height:8px;background:currentColor;animation:pensar 1s steps(2) infinite}
+.pensando i:nth-child(2){animation-delay:.2s}.pensando i:nth-child(3){animation-delay:.4s}
+@keyframes pensar{0%,60%{opacity:.25}61%,100%{opacity:1}}
+.asis-fichas{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.asis-ficha{display:flex;align-items:center;gap:10px;width:100%;min-width:220px;min-height:60px;padding:4px 12px 4px 6px;border:0;background:var(--fondo);color:var(--texto);text-align:left;cursor:pointer}
+.asis-ficha b,.asis-ficha small{display:block;line-height:1.25}
+.asis-ficha b{font-size:15px;font-weight:700}
+.asis-ficha small{margin-top:2px;font-size:14px;color:var(--suave)}
+.asis-pie{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.asis-pie .opcion,.asis-rapidas .opcion{padding:0 12px;font-size:14px}
+.opcion.fuerte{background:#ff9a4a;color:#1d0b10;box-shadow:inset 0 2px #ffd2a6,inset 0 -4px #cf5f3a}
+.opcion.verde{background:#4fe0a0;color:#062018;box-shadow:inset 0 2px #c9ffe6,inset 0 -4px #2aa877;text-decoration:none}
+.asis-rapidas{flex:none;display:flex;gap:6px;padding:8px 12px 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.asis-rapidas::-webkit-scrollbar{display:none}
+.asis-rapidas .opcion{flex:none}
+.asis-escribir{flex:none;display:flex;gap:8px;padding:8px 12px 6px}
+.asis-escribir input{flex:1;min-width:0;height:50px;padding:0 14px;border:0;border-radius:0;background:var(--semilla);color:var(--texto);font:400 16px/1.2 var(--text);box-shadow:none}
+.asis-escribir input::placeholder{color:var(--suave);opacity:1}
+.asis-escribir .agregar{flex:none;display:grid;place-items:center;width:56px;height:50px;padding:0}
+.asis-nota{flex:none;margin:0;padding:0 12px 10px;font-size:12.5px;line-height:1.35;color:var(--suave)}
+/* Con el teclado del celular abierto queda poco alto: primero la conversación */
+.apretada .asis-cuadro{height:54px;overflow:hidden}.apretada :is(.asis-cabeza p,.asis-nota){display:none}.apretada .asis-cabeza h2{font-size:26px}.apretada .asis-escribir{padding-bottom:10px}
+.paseo{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:none;color:var(--marca);box-shadow:none;font:400 16px/1.45 var(--text)}
+.paseo::backdrop{background:none;backdrop-filter:none}
+.foco{position:absolute;pointer-events:none;box-shadow:0 0 0 4px #74eef5,0 0 0 8px #14123e,0 0 0 200vmax #040312b0;transition:left .24s steps(6),top .24s steps(6),width .24s steps(6),height .24s steps(6)}
+.foco.sin-foco{left:50%;top:50%;width:0;height:0;box-shadow:0 0 0 200vmax #040312b0}
+.guia{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));translate:-50% 0;width:min(460px,calc(100vw - 16px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:10px 12px 12px;background:var(--barra);box-shadow:inset 0 0 0 3px var(--filo)}
+.guia.arriba{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+.guia>div:first-of-type{align-self:center}
+.guia p{margin:0}
+.guia-paso{font:400 22px/1 var(--pixel);color:var(--aqua)}
+.guia-dice{margin-top:5px!important;line-height:1.4;text-wrap:pretty}
+.guia-pie{grid-column:1/-1;display:flex;gap:8px}
+.guia-pie .opcion{flex:0 0 auto;height:50px;padding:0 16px;font-size:15px}
+.guia-pie .agregar{height:50px}
+@media(prefers-reduced-motion:reduce){.globo.sale,.foco{transition:none}.pensando i{animation:none;opacity:.6}}
