@@ -80,10 +80,10 @@ body:not(.en-maquina) .de-calle{display:none}
 .mundo{position:absolute;width:750px;height:750px}
 .escena{position:absolute;top:-570px;height:1320px;pointer-events:none;image-rendering:pixelated}
 .suelo{display:none;position:absolute;left:-780px;top:750px;width:2880px;height:1600px;background:var(--suelo)}
-.chicos{position:absolute;width:66px;height:78px;pointer-events:none;background:url('chicos.webp') no-repeat;background-size:528px 234px;image-rendering:pixelated}
-.mini{flex:none;width:44px;height:52px;background:url('chicos.webp') no-repeat;background-size:352px 156px;image-rendering:pixelated}
+.chicos{position:absolute;width:66px;height:78px;pointer-events:none;background:url('chicos.webp') no-repeat;background-size:528px 312px;image-rendering:pixelated}
+.mini{flex:none;width:44px;height:52px;background:url('chicos.webp') no-repeat;background-size:352px 208px;image-rendering:pixelated}
 .quote.solo{margin:0;padding:0;border:0}.quote.solo .total{border:0}
-.vitrina{position:absolute;left:243px;top:63px;width:246px;height:327px;overflow:hidden}
+.vitrina{position:absolute;left:243px;top:63px;width:246px;height:405px;overflow:hidden}
 .hueco{position:absolute;z-index:1;margin:0;padding:0;border:0;background:none;cursor:pointer}
 #maquina .hueco:focus-visible{outline-offset:-3px}
 .hueco .luz{position:absolute;width:18px;height:6px;background:#ffc45e;box-shadow:0 0 0 3px #ff9a4a,0 0 16px 5px #ffb54f;pointer-events:none;opacity:0}
@@ -98,9 +98,10 @@ body:not(.en-maquina) .de-calle{display:none}
 .hola{animation:turnoa 9s steps(1) infinite}
 .lcd-hora{font-size:18px;letter-spacing:-.4px;opacity:0;animation:turnob 9s steps(1) infinite}
 .vendiendo .hola,.vendiendo .lcd-hora{display:none}
-.toca{position:absolute;left:249px;top:466px;width:117px;margin:0;font:400 20px/17px var(--pixel);text-align:center;color:#d6f4ff;animation:cursor 1.6s steps(1) infinite}
-.letrero{position:absolute;left:249px;top:417px;width:117px;height:90px;padding:0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#3652b8;font:400 20px/17px var(--pixel);text-align:center;color:#e8fbff;opacity:0}
-.letrero b{font-size:32px;font-weight:400;line-height:24px;color:#8ffcf0}
+.toca{position:absolute;left:375px;top:497px;width:87px;margin:0;font:400 20px/17px var(--pixel);text-align:center;color:#d6f4ff;animation:cursor 1.6s steps(1) infinite}
+.letrero{position:absolute;left:252px;top:492px;width:213px;height:42px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:12px;background:#3652b8;font:400 20px/17px var(--pixel);text-align:center;color:#e8fbff;opacity:0}
+.letrero span{text-wrap:balance}
+.letrero b{flex:none;font-size:32px;font-weight:400;line-height:24px;white-space:nowrap;color:#8ffcf0}
 .vendiendo .letrero{opacity:1}
 .puerta{position:absolute;left:261px;top:552px;width:201px;height:51px;overflow:hidden;opacity:0;pointer-events:none}
 .puerta.abierta{opacity:1}
@@ -118,7 +119,8 @@ body:not(.en-maquina) .de-calle{display:none}
 .etapas{position:absolute;left:0;bottom:-48px;width:720px;height:600px;background:url('etapas.webp') no-repeat;background-size:720px 8400px;image-rendering:pixelated}
 .producto{position:absolute;left:216px;bottom:51px;width:288px;height:216px}
 .etapas,.producto{margin-bottom:var(--baja,0px)}
-.grandes,.fotos{position:absolute;left:0;top:0;width:288px;height:216px;background-repeat:no-repeat;background-size:1728px 864px;transition:opacity .24s steps(4)}
+.grandes,.fotos{position:absolute;left:0;top:0;width:288px;height:216px;background-repeat:no-repeat;background-size:1728px 1080px;transition:opacity .24s steps(4)}
+.fotos{background-size:1728px 864px}
 .grandes{background-image:url('grandes.webp');image-rendering:pixelated}
 .fotos{top:-3px;opacity:0}
 .con-foto .fotos{background-image:url('fotos.webp')}
@@ -274,6 +276,7 @@ body.en-maquina{overflow:hidden;position:fixed;inset:0}
 .cosa.cae{animation:cae-cosa .36s cubic-bezier(.5,0,.9,.6)}
 @keyframes cae-cosa{from{transform:translateY(-66px)}}
 .hablando .letrero{opacity:1}
+.hablando .letrero:not([data-dice=precio]){flex-direction:column;gap:2px}
 .hablando .letrero b{font-size:20px;line-height:17px}
 .hablando .letrero[data-dice=precio] b{font-size:40px;line-height:34px}
 .hablando .letrero[data-dice=grito]{font-size:44px;line-height:36px}

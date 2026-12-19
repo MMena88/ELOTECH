@@ -21,11 +21,13 @@ function persist(){if(account){try{localStorage.setItem(CART,JSON.stringify(s.ca
 function savedCart(){try{const c=JSON.parse(localStorage.getItem(CART))||{};return Object.fromEntries(Object.entries(c).filter(([id,n])=>SKU[id]&&n>0&&n<=MAX_ORDER));}catch{return {};}}
 // El servidor manda la granja completa después de cada acción; aquí solo se pinta.
 function adopt(data){
-  const saved=savedCart(),cart=account?s.cart:saved;
+  const saved=savedCart(),entra=!account,cart=account?s.cart:saved;
   // Si armó su bolsa antes de entrar, la bolsa entra con la persona y la de la demo queda vacía.
   if(!account&&!Object.keys(saved).length){let room=MAX_ORDER;for(const {p,qty} of cartItems(s)){const n=Math.min(qty,room);if(n)cart[p.id]=n;room-=n;}s.cart={};persist();}
   for(const p of [...data.plots,...data.mochila])if(p)SKU[p.id]??={...p,cap:0};
   account=data;loading=false;failed='';s={...data,cart};
+  // Que la bolsa siga ahí si recarga la página sin haberla tocado.
+  if(entra)persist();
 }
 const today=()=>account?s.hoy:dayOf(s);
 const bag=()=>account?s.mochila:Object.entries(s.seeds).filter(([,n])=>n>0).map(([id,n])=>({id,n,cash:SKU[id].cash}));

@@ -21,6 +21,9 @@ const rows = [
   ['sway','FreeSip Sway 30 oz','Owala','Lifestyle',4000,'fresa',100],
   ['slider12','SmoothSip Slider 12 oz','Owala','Lifestyle',3500,'fresa',100],
   ['slider20','SmoothSip Slider 20 oz','Owala','Lifestyle',4000,'cereza',200],
+  ['lentes','Oho Smart Glasses','Oho','Wearables',2500,'fresa',100],
+  ['magsafe','Anker MagSafe','Anker','Accesorios',3500,'fresa',100],
+  ['yeti','Logitech G Yeti GX','Logitech','Audio',12500,'uvas',400],
 ];
 export const PRODUCTS = rows.map(([id,name,brand,category,price,fruit,cash]) => ({id,name,brand,category,price,fruit,cash,cap:Math.min(Math.floor(price/10),cash)}));
 export const SKU = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));

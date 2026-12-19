@@ -191,7 +191,7 @@ export class Radio {
 }
 
 // ---------- La calcomanía del golpe y la puertita ----------
-export const CALCO = [117, 204, 19, 17], PUERTITA = [160, 158, 21, 15];
+export const CALCO = [117, 204, 19, 17], PUERTITA = [160, 162, 21, 15];
 export class Vida {
   constructor(q) {
     this.q = q; this.radio = new Radio(); this.t = 0; this.abierta = false; this.impacto = 9;
