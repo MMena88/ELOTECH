@@ -120,7 +120,6 @@ body:not(.en-maquina) .de-calle{display:none}
 .producto{position:absolute;left:216px;bottom:51px;width:288px;height:216px}
 .etapas,.producto{margin-bottom:var(--baja,0px)}
 .grandes,.fotos{position:absolute;left:0;top:0;width:288px;height:216px;background-repeat:no-repeat;background-size:1728px 1080px;transition:opacity .24s steps(4)}
-.fotos{background-size:1728px 864px}
 .grandes{background-image:url('grandes.webp');image-rendering:pixelated}
 .fotos{top:-3px;opacity:0}
 .con-foto .fotos{background-image:url('fotos.webp')}
