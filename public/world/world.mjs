@@ -117,9 +117,10 @@ function explore(){
 }
 function waiting(){return failed?`<div class="wrap loading"><p>${esc(failed)}</p>${btn('Intentar de nuevo','retry')}${btn('Ver la demo','demo','','text-btn')}</div>`:'<div class="wrap loading">Cargando tu granjita…</div>';}
 const FORMS=['entrar','crear','olvide','nueva','datos'];
-// Encabezado: secciones, bolsa y cuenta. En la tienda además van la hora, el clima y el sonido.
+// Encabezado: secciones, bolsa y cuenta. En la tienda además va el sonido y, solo para la cuenta de admin, la hora y el clima.
 function header(){
   const route=section(),day=today(),out=!account,shop=route==='tienda',n=cartItems(s).reduce((a,{qty})=>a+qty,0);
+  maquina.ambiente.permitir(!!account?.admin);
   $('nav').innerHTML=tabs.map(([key,name,ic])=>`<a class="nav-item ${route===key?'current':''}" href="#${key}" ${route===key?'aria-current="page"':''}>${icon(ic)}<span>${name}</span></a>`).join('');
   $('bolsa').innerHTML=ico('bag',17)+'<span class="largo">Mi bolsa</span><b>'+n+'</b>';
   $('bolsa').setAttribute('aria-label','Mi bolsa, '+plural(n,'producto','productos'));

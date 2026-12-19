@@ -95,8 +95,17 @@ export class Ambiente {
   repintar() { this.pintar(); if (this.escena && this.escena.quieto) this.escena.pintar(); }
 
   // ---- Panel ----
+  // El botón de hora y clima es solo para la cuenta de admin: llega escondido y sale al entrar con ella. Al salir, la calle vuelve a la hora de verdad y al clima al azar.
+  permitir(si) {
+    if (si === !this.boton.hidden) return;
+    this.boton.hidden = !si;
+    if (si) return;
+    this.abrir(false);
+    if (this.mano !== null) this.frenar(null);
+    if (this.climaMano) this.ponerClima('azar');
+  }
   abrir(si) {
-    if (si === this.abierto) return;
+    if (si === this.abierto || (si && this.boton.hidden)) return;
     this.abierto = si;
     this.panel.hidden = !si;
     if (si) this.escena.todas();
