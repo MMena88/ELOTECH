@@ -19,20 +19,21 @@ const PRODUCTOS = [
   { id: 'firehd', i: 7, texto: 'Reproductor HDMI para ver series y películas en HD, con control por voz de Alexa.', specs: ['Resolución HD', 'Control por voz con Alexa', 'Conexión Wi-Fi'] },
   { id: 'echotime', i: 9, texto: 'Despertador inteligente con Alexa y pantalla circular táctil con carátulas personalizables.', specs: ['Alexa integrada', 'Alarmas', 'Carátulas personalizables', 'Sonido ambiental'] },
   { id: 'spot', color: 1, texto: 'Despertador inteligente con Alexa para ver la hora, poner alarmas y escuchar música.', specs: ['Asistente Alexa', 'Música', 'Alarmas y recordatorios', 'Control del hogar'], colores: [['Negro', '#282a33', 4], ['Azul océano', '#3e95bc', 5], ['Blanco', '#e7e7e3', 6]] },
-  { id: 'sway', color: 0, texto: 'Botella Owala de 887 ml con asa y boquilla para tomar con pajilla o directamente del pico.', specs: ['30 oz · 887 ml', 'Boquilla dos en uno', 'Tapa a prueba de fugas', 'Libre de BPA'], colores: [['Denim', '#207585', 10], ['Daybreak', '#f8decc', 11], ['Beach House', '#b4bdd1', 12], ['White', '#f2f1e9', 13], ['Dreamy Field', '#d9a3c7', 14]] },
-  { id: 'slider20', color: 2, texto: 'Vaso térmico Owala de 591 ml con tapa deslizante y aislamiento de doble pared.', specs: ['20 oz · 591 ml', 'Acero inoxidable', 'Doble pared', 'Tapa deslizante'], colores: [['Rosado', '#dc899e', 20], ['Verde', '#6e8b7f', 21], ['Blanco', '#eeebe7', 22], ['Negro', '#282831', 23]] },
-  { id: 'slider12', color: 2, texto: 'Vaso térmico Owala de 355 ml con tapa deslizante para llevar tu café frío o caliente.', specs: ['12 oz · 355 ml', 'Acero inoxidable', 'Doble pared', 'Tapa deslizante'], colores: [['Denim', '#176276', 15], ['Pink', '#e8a3b8', 16], ['Magenta', '#d40976', 17], ['Grey/Brown', '#935a3e', 18], ['Peach', '#ffba85', 19]] },
   { id: 'lentes', i: 25, sinFoto: true, texto: 'Lentes inteligentes Oho.', specs: ['Lentes inteligentes'] },
   { id: 'magsafe', i: 24, sinFoto: true, texto: 'Power bank magnético: se pega atrás del iPhone y lo carga sin cable.', specs: ['Se pega con imán', 'Carga sin cable', 'Para iPhone'] },
-  { id: 'yeti', i: 26, sinFoto: true, texto: 'Micrófono para juegos, llamadas y transmisiones en vivo.', specs: ['Para juegos y streaming', 'Luces RGB', 'Conexión USB'] }
+  { id: 'yeti', i: 26, sinFoto: true, texto: 'Micrófono para juegos, llamadas y transmisiones en vivo.', specs: ['Para juegos y streaming', 'Luces RGB', 'Conexión USB'] },
+  { id: 'sway', color: 0, texto: 'Botella Owala de 887 ml con asa y boquilla para tomar con pajilla o directamente del pico.', specs: ['30 oz · 887 ml', 'Boquilla dos en uno', 'Tapa a prueba de fugas', 'Libre de BPA'], colores: [['Denim', '#207585', 10], ['Daybreak', '#f8decc', 11], ['Beach House', '#b4bdd1', 12], ['White', '#f2f1e9', 13], ['Dreamy Field', '#d9a3c7', 14]] },
+  { id: 'slider20', color: 2, texto: 'Vaso térmico Owala de 591 ml con tapa deslizante y aislamiento de doble pared.', specs: ['20 oz · 591 ml', 'Acero inoxidable', 'Doble pared', 'Tapa deslizante'], colores: [['Rosado', '#dc899e', 20], ['Verde', '#6e8b7f', 21], ['Blanco', '#eeebe7', 22], ['Negro', '#282831', 23]] },
+  { id: 'slider12', color: 2, texto: 'Vaso térmico Owala de 355 ml con tapa deslizante para llevar tu café frío o caliente.', specs: ['12 oz · 355 ml', 'Acero inoxidable', 'Doble pared', 'Tapa deslizante'], colores: [['Denim', '#176276', 15], ['Pink', '#e8a3b8', 16], ['Magenta', '#d40976', 17], ['Grey/Brown', '#935a3e', 18], ['Peach', '#ffba85', 19]] }
 ];
 // Los espacios de la vitrina: producto, color, x, y, ancho, alto, dibujo (x, y) y luz (x, y).
+// Los electrónicos van arriba y las Owala siempre abajo: un estante nuevo de electrónicos entra encima de las Owala, no al final.
 const HUECOS = [
   ['airpods', null, 15, 0, 57, 78, -3, -15, 21, 66], ['dji', null, 72, 0, 57, 78, -6, -15, 18, 66], ['timebox', null, 129, 0, 57, 78, -3, -15, 21, 66], ['watch', null, 186, 0, 57, 78, -6, -15, 18, 66],
   ['echotime', null, 15, 78, 57, 90, -3, -3, 21, 78], ['fire4k', null, 72, 78, 57, 90, -6, -3, 18, 78], ['spot', 2, 129, 78, 57, 90, -3, -3, 21, 78], ['firehd', null, 186, 78, 57, 90, -6, -3, 18, 78],
-  ['sway', 0, 15, 168, 45, 93, -9, 0, 15, 81], ['sway', 1, 60, 168, 45, 93, -9, 0, 15, 81], ['sway', 4, 105, 168, 48, 93, -9, 0, 15, 81], ['slider20', 0, 153, 168, 45, 93, -12, 0, 12, 81], ['slider20', 3, 198, 168, 45, 93, -12, 0, 12, 81],
-  ['slider12', 0, 15, 261, 45, 66, -9, -27, 15, 54], ['slider12', 1, 60, 261, 45, 66, -9, -27, 15, 54], ['slider12', 2, 105, 261, 48, 66, -9, -27, 15, 54], ['slider12', 3, 153, 261, 45, 66, -12, -27, 12, 54], ['slider12', 4, 198, 261, 45, 66, -12, -27, 12, 54],
-  ['lentes', null, 15, 327, 57, 78, -3, -15, 21, 66], ['magsafe', null, 72, 327, 57, 78, -6, -15, 18, 66], ['yeti', null, 129, 327, 57, 78, -3, -15, 21, 66], ['spot', 1, 186, 327, 57, 78, -6, -15, 18, 66]
+  ['lentes', null, 15, 168, 57, 78, -3, -15, 21, 66], ['magsafe', null, 72, 168, 57, 78, -6, -15, 18, 66], ['yeti', null, 129, 168, 57, 78, -3, -15, 21, 66], ['spot', 1, 186, 168, 57, 78, -6, -15, 18, 66],
+  ['sway', 0, 15, 246, 45, 93, -9, 0, 15, 81], ['sway', 1, 60, 246, 45, 93, -9, 0, 15, 81], ['sway', 4, 105, 246, 48, 93, -9, 0, 15, 81], ['slider20', 0, 153, 246, 45, 93, -12, 0, 12, 81], ['slider20', 3, 198, 246, 45, 93, -12, 0, 12, 81],
+  ['slider12', 0, 15, 339, 45, 66, -9, -27, 15, 54], ['slider12', 1, 60, 339, 45, 66, -9, -27, 15, 54], ['slider12', 2, 105, 339, 48, 66, -9, -27, 15, 54], ['slider12', 3, 153, 339, 45, 66, -12, -27, 12, 54], ['slider12', 4, 198, 339, 45, 66, -12, -27, 12, 54]
 ];
 // Los que caen acostados en la bandeja, y cuánto suben para quedar apoyados.
 const ACOSTADOS = { sway: -6, slider20: -3, slider12: -6 };
